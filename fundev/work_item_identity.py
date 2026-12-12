@@ -113,9 +113,7 @@ def bind_standard_work_item(project_dir: Path, change_id: str) -> dict[str, Any]
     return _bind_work_item(project_dir, change_id, "standard")
 
 
-def bind_dsh_work_item(
-    project_dir: Path, change_id: str, *, session_id: str
-) -> dict[str, Any]:
+def bind_dsh_work_item(project_dir: Path, change_id: str, *, session_id: str) -> dict[str, Any]:
     payload = load_workflow_state(project_dir) or {}
     binding = payload.get("dsh_binding")
     variant = payload.get("flow_variant")
