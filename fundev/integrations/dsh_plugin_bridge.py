@@ -24,7 +24,7 @@ from ..specs import ChangeManager, SpecGenerator, SpecValidator
 from ..specs.models import Change, ChangeStatus, TaskStatus
 from ..state_store import StateStore
 from ..user_directories import ensure_plain_path
-from ..work_item_identity import bind_dsh_primary_work_item, start_dsh_primary_work_item
+from ..work_item_identity import bind_dsh_work_item, start_dsh_work_item
 from ..workflow_contract import RetiredFlowVariantError
 from ..workflow_guard import (
     WorkflowGateError,
@@ -41,7 +41,7 @@ from ..workflow_state import detect_pipeline_summary
 from .dsh_plugin_snapshot import MAX_FILE_BYTES, _committed_workflow, _local_project, _read_file
 from .managed_content import atomic_write
 
-PROTOCOL = "dsh-primary-v1"
+PROTOCOL = "dsh-v1"
 HOST_CONTRACT = "core-scopes-document-spec-v1"
 OPS = {
     "start",
@@ -64,8 +64,8 @@ PREVIEW_SUFFIXES = (
     "ui-contract-alignment.json",
 )
 IMPLEMENT_STAGES = {"backend", "build_fullstack", "polish", "quality", "delivery"}
-SPEC_INTENT = "dsh_primary_spec_intent"
-SPEC_BINDING = "dsh_primary_spec_binding"
+SPEC_INTENT = "dsh_spec_intent"
+SPEC_BINDING = "dsh_spec_binding"
 
 
 class UnownedSessionError(ValueError):
@@ -92,7 +92,7 @@ def _state(project: Path) -> dict[str, Any] | None:
 def _bound(
     project: Path, state: dict[str, Any], mode: str, session: str, expected_item: str
 ) -> str:
-    owner = state.get("dsh_primary_binding")
+    owner = state.get("dsh_binding")
     item = state.get("work_item_id")
     if (
         not isinstance(owner, dict)
@@ -370,7 +370,7 @@ def _bound_progress_context(
     state = _state(project)
     if state is None:
         raise ValueError("当前任务状态缺失，不能更新规格进度绑定。")
-    owner = state.get("dsh_primary_binding", {})
+    owner = state.get("dsh_binding", {})
     session = owner.get("session_id", "") if isinstance(owner, dict) else ""
     _bound(project, state, str(state.get("flow_variant")), session, change.id)
     binding = state.get(SPEC_BINDING)
@@ -574,7 +574,7 @@ def _task_context(project: Path, item: str, stage: str) -> str:
 
 def _spec_status(project: Path, item: str, summary: dict[str, Any]) -> tuple[bool, bool]:
     state = _state(project) or {}
-    owner = state.get("dsh_primary_binding", {})
+    owner = state.get("dsh_binding", {})
     session = owner.get("session_id", "") if isinstance(owner, dict) else ""
     binding = state.get(SPEC_BINDING)
     if not isinstance(binding, dict):
@@ -706,7 +706,7 @@ def _create_or_resume_spec(
         if not validation.is_valid:
             raise ValueError("Spec结构验证失败，不绑定执行。")
         require_spec_work_item_binding(project, item)
-    saved = bind_dsh_primary_work_item(project, item, session_id=session)
+    saved = bind_dsh_work_item(project, item, session_id=session)
     save_workflow_state(
         project,
         {
@@ -769,7 +769,7 @@ def apply_request(request: dict[str, Any]) -> dict[str, Any]:
     if state is None:
         if op != "start" or expected_item:
             raise ValueError("没有已绑定的工作项。")
-        state = start_dsh_primary_work_item(
+        state = start_dsh_work_item(
             project, f"dsh-{uuid.uuid4().hex[:20]}", flow_variant=mode, session_id=session
         )
     item = _bound(project, state, mode, session, expected_item)

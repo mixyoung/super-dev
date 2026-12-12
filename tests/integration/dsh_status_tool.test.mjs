@@ -1,11 +1,21 @@
 import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { apply, decodeSnapshot } from '../index.js';
+import { apply, decodeSnapshot, inject } from '../../fundev/integrations/dsh_plugin/index.js';
+
+// No test may select the operator's interpreter configuration.
+const home = await mkdtemp(path.join(tmpdir(), 'fundev-status-'));
+process.env.USERPROFILE = process.env.HOME = home;
 
 function definition(get = () => assert.fail('unbound calls must not inspect a directory'), config) {
   const registered = [];
-  apply({ tools: { register: item => registered.push(item) }, workingDirectory: { get } }, config);
+  const commands = [];
+  apply({ commands: { register: command => commands.push(command.name) },
+    systemPrompt: { section() {} }, on() {}, tools: { register: item => registered.push(item) }, workingDirectory: { get } }, config);
+  assert.deepEqual(commands, ['fundev', 'fundev-jam']);
   assert.deepEqual(registered.map(item => item.name), ['fundev_status']);
   return registered[0];
 }
@@ -87,4 +97,22 @@ test('unknown, invalid or inconsistent Core data is refused', () => {
     mutation(input);
     assert.throws(() => decodeSnapshot(JSON.stringify(input)));
   }
+});
+
+test('the plugin injects both services and selects row settings before user settings', async () => {
+  assert.ok(inject.includes('commands') && inject.includes('tools'));
+  const root = path.join(home, 'project');
+  await mkdir(root);
+  await mkdir(path.join(home, '.fundev'));
+  const settings = path.join(home, '.fundev', 'dsh.json');
+  const execution = { agent: { session: { header: { cwd: root } } } };
+  const query = config => definition(() => root, config).execute({}, execution);
+  await writeFile(settings, '{');
+  assert.equal((await query()).reason, 'bridge_unavailable');
+  // Node is a real executable but cannot run the Python module.
+  await writeFile(settings, JSON.stringify({ pythonExecutable: process.execPath }));
+  assert.equal((await query()).reason, 'bridge_failed');
+  assert.equal((await query({ pythonExecutable: './bad' })).reason, 'bridge_unavailable');
+  await writeFile(settings, '{}');
+  assert.equal((await query({ pythonExecutable: process.execPath })).reason, 'bridge_failed');
 });

@@ -44,7 +44,7 @@ export interface Host {
 
 export const HOSTS: Host[] = [
   { name: 'DeepSeek Harness', category: 'assistant', abbr: 'D', integration: 'compatible', runtime: 'compatible', trigger: 'slash', firstPrompt: '/fundev', acceptsGoal: true, triggerLabel: '/fundev · /fundev-jam',
-    protocol: { zh: 'DSH 原生技能、dsh-primary-v1 和 Core 写入门禁', en: 'DSH native skills + dsh-primary-v1 + Core write gates' },
+    protocol: { zh: 'DSH 原生技能、dsh-v1 和 Core 写入门禁', en: 'DSH native skills + dsh-v1 + Core write gates' },
     bestFor: { zh: '已完成当前版本的接入适配，额外桌面能力单独复核', en: 'Adapted for the current release. Additional desktop capabilities are verified separately.' },
   },
   { name: 'Claude Code', category: 'cli', abbr: 'C', integration: 'certified', runtime: 'compatible', trigger: 'slash', firstPrompt: '/fundev', acceptsGoal: true,

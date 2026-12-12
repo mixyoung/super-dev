@@ -125,7 +125,15 @@ exclude = ["fundev.web.frontend", "fundev.web.frontend.*"]
 "fundev.experts" = ["builtin/*.md", "playbooks/*.md"]
 "fundev.reviewers" = ["rules/*.yaml"]
 "fundev.extensions" = ["*.yaml", "builtins/*.yaml"]
-"fundev.integrations" = ["dsh_primary_bundle/package.json", "dsh_primary_bundle/index.js", "dsh_primary_bundle/cordis.patch.yml", "dsh_primary_bundle/README.md"]
+"fundev.integrations" = [
+    "dsh_plugin/package.json",
+    "dsh_plugin/index.js",
+    "dsh_plugin/cordis.patch.yml",
+    "dsh_plugin/README.md",
+    "dsh_plugin/icon.png",
+    "dsh_plugin/locale/*.json",
+    "dsh_plugin/docs/DETAIL.md",
+]
 
 [tool.black]
 line-length = 100

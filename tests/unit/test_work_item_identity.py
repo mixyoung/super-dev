@@ -19,7 +19,7 @@ from fundev.review_state import (
 )
 from fundev.work_item_identity import (
     bind_standard_work_item,
-    start_dsh_primary_work_item,
+    start_dsh_work_item,
     start_standard_work_item,
 )
 from fundev.workflow_guard import (
@@ -67,7 +67,7 @@ def test_native_start_labels_the_flow_in_the_saved_brief(
 ) -> None:
     item_id = "dsh-0123456789abcdef0123"
     session_id = "session-native-test"
-    state = start_dsh_primary_work_item(
+    state = start_dsh_work_item(
         tmp_path, item_id, flow_variant=flow_variant, session_id=session_id
     )
 
@@ -76,8 +76,8 @@ def test_native_start_labels_the_flow_in_the_saved_brief(
     assert state["status"] == state["current_stage"] == "research"
     assert state["binding_status"] == "pre_spec"
     assert state["active_change_id"] == state["document_binding_digest"] == ""
-    assert state["dsh_primary_binding"] == {
-        "protocol": "dsh-primary-v1",
+    assert state["dsh_binding"] == {
+        "protocol": "dsh-v1",
         "work_item_id": item_id,
         "session_id": session_id,
     }

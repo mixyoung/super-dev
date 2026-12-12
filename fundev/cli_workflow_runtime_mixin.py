@@ -1537,9 +1537,9 @@ class CliWorkflowRuntimeMixin:
             # A presentation refresh must not discard the same native owner's execution binding.
             # Never transfer these fields when a different work item or mode is selected.
             for native_key in (
-                "dsh_primary_binding",
-                "dsh_primary_spec_intent",
-                "dsh_primary_spec_binding",
+                "dsh_binding",
+                "dsh_spec_intent",
+                "dsh_spec_binding",
             ):
                 if native_key in current_state:
                     workflow_payload[native_key] = current_state[native_key]

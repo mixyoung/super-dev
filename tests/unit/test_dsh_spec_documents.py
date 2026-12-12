@@ -2,7 +2,7 @@
 
 import pytest
 
-from fundev.integrations import dsh_primary_bridge as bridge
+from fundev.integrations import dsh_plugin_bridge as bridge
 from fundev.review_state import load_workflow_state
 from fundev.specs import ChangeManager, SpecValidator
 from fundev.specs.models import ChangeStatus, TaskStatus
@@ -233,7 +233,7 @@ def test_confirmation_change_before_bind_keeps_intent_and_allows_same_version_re
     tmp_path, monkeypatch
 ):
     item = prepare(tmp_path)
-    original = bridge.bind_dsh_primary_work_item
+    original = bridge.bind_dsh_work_item
 
     def changed_before_bind(project, change_id, *, session_id):
         save_bound_docs_confirmation(
@@ -242,7 +242,7 @@ def test_confirmation_change_before_bind_keeps_intent_and_allows_same_version_re
         return original(project, change_id, session_id=session_id)
 
     with monkeypatch.context() as scoped:
-        scoped.setattr(bridge, "bind_dsh_primary_work_item", changed_before_bind)
+        scoped.setattr(bridge, "bind_dsh_work_item", changed_before_bind)
         with pytest.raises(bridge.WorkflowGateError):
             call(tmp_path, "spec", item=item)
     assert load_workflow_state(tmp_path)["active_change_id"] == ""

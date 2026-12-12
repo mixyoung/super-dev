@@ -2,7 +2,7 @@
 
 import pytest
 
-from fundev.integrations import dsh_primary_bridge as bridge
+from fundev.integrations import dsh_plugin_bridge as bridge
 from fundev.review_state import load_workflow_state, save_workflow_state
 from fundev.specs import ChangeManager, SpecManager
 from fundev.specs import manager as manager_module

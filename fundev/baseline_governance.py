@@ -32,10 +32,10 @@ def inspect_baseline_governance(
     project_name = resolve_project_artifact_prefix(project_dir, fallback_name=project_dir.name)
     work_mode = detect_work_mode(project_dir, payload)
     required = work_mode_requires_baseline(work_mode)
-    native_binding = payload.get("dsh_primary_binding")
+    native_binding = payload.get("dsh_binding")
     native_item = (
         native_binding.get("work_item_id")
-        if isinstance(native_binding, dict) and native_binding.get("protocol") == "dsh-primary-v1"
+        if isinstance(native_binding, dict) and native_binding.get("protocol") == "dsh-v1"
         else None
     )
     if native_item:

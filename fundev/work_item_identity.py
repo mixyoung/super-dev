@@ -75,7 +75,7 @@ def _pre_spec_payload(previous: dict[str, Any], identity: str, flow_variant: str
     }
 
 
-def start_dsh_primary_work_item(
+def start_dsh_work_item(
     project_dir: Path, work_item_id: str, *, flow_variant: str, session_id: str
 ) -> dict[str, Any]:
     """Initialize a new DSH item and its origin in one Core commit."""
@@ -100,8 +100,8 @@ def start_dsh_primary_work_item(
         payload["pipeline_run_state"].update(
             status="baseline", current_stage="baseline", current_stage_title="基线核对"
         )
-    payload["dsh_primary_binding"] = {
-        "protocol": "dsh-primary-v1",
+    payload["dsh_binding"] = {
+        "protocol": "dsh-v1",
         "work_item_id": identity,
         "session_id": session_id,
     }
@@ -113,15 +113,15 @@ def bind_standard_work_item(project_dir: Path, change_id: str) -> dict[str, Any]
     return _bind_work_item(project_dir, change_id, "standard")
 
 
-def bind_dsh_primary_work_item(
+def bind_dsh_work_item(
     project_dir: Path, change_id: str, *, session_id: str
 ) -> dict[str, Any]:
     payload = load_workflow_state(project_dir) or {}
-    binding = payload.get("dsh_primary_binding")
+    binding = payload.get("dsh_binding")
     variant = payload.get("flow_variant")
     if (
         not isinstance(binding, dict)
-        or binding.get("protocol") != "dsh-primary-v1"
+        or binding.get("protocol") != "dsh-v1"
         or binding.get("session_id") != session_id
         or binding.get("work_item_id") != change_id
         or variant not in ("standard", "jam")

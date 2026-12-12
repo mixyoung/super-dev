@@ -8,7 +8,7 @@ import pytest
 import yaml
 
 from fundev.cli import FundevCLI
-from fundev.integrations import dsh_primary_bridge as bridge
+from fundev.integrations import dsh_plugin_bridge as bridge
 from fundev.review_state import load_workflow_state
 from fundev.specs import manager as module
 from fundev.specs.models import ChangeStatus, TaskStatus

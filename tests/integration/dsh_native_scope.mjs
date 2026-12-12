@@ -8,7 +8,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import { apply } from '../../fundev/integrations/dsh_primary_bundle/index.js';
+import { apply } from '../../fundev/integrations/dsh_plugin/index.js';
 
 const python = process.env.FUNDEV_DSH_TEST_PYTHON;
 const frozen = process.env.FUNDEV_DSH_TEST_RUNTIME;
@@ -46,7 +46,7 @@ async function fixture({ commandName = 'fundev', pythonExecutable = python } = {
     const commands = new CommandRuntime(context);
     const hooks = new Map();
     let prompt;
-    const ctx = { commands, tools: {}, agents: { get: () => undefined },
+    const ctx = { commands, tools: { register(tool) { assert.equal(tool.name, 'fundev_status'); } }, agents: { get: () => undefined },
       workingDirectory: { get: () => root }, systemPrompt: { section(value) { prompt = value; } },
       on(name, handler) { hooks.set(name, handler); } };
     apply(ctx, { pythonExecutable: executable });
@@ -102,7 +102,7 @@ else:
   async function inspect() {
     const state = JSON.parse(await readFile(path.join(root, '.fundev/workflow-state.json'), 'utf8'));
     const request = { op: 'inspect', project: root, session: id, mode: 'standard', item: state.work_item_id };
-    const result = await run(python, ['-I', '-B', '-m', 'fundev.integrations.dsh_primary_bridge', JSON.stringify(request)], { cwd: root, env: process.env, windowsHide: true, timeout: 15000 });
+    const result = await run(python, ['-I', '-B', '-m', 'fundev.integrations.dsh_plugin_bridge', JSON.stringify(request)], { cwd: root, env: process.env, windowsHide: true, timeout: 15000 });
     return JSON.parse(result.stdout);
   }
   async function previewStatus(status) {
@@ -142,7 +142,7 @@ test('normal start success and cold resume verify the existing Core work item', 
   const started = await f.host.command('开发合成任务清单');
   assert.equal(started.kind, 'success');
   const state = JSON.parse(await readFile(path.join(f.root, '.fundev/workflow-state.json'), 'utf8'));
-  assert.equal(state.dsh_primary_binding.session_id, f.agent.id);
+  assert.equal(state.dsh_binding.session_id, f.agent.id);
   assert.ok(f.host.instructions().includes(state.work_item_id));
   assert.equal(f.agent.messages.length, 1);
   const before = await snapshot(f.root);
@@ -254,7 +254,7 @@ test('preview rework updates UIUX first, keeps document approval separate and re
   assert.equal(await readFile(path.join(f.root, 'frontend/index.html'), 'utf8'), beforeSpec);
   await f.host.command('继续当前流程');
   assert.equal((await f.inspect()).spec_ready, true);
-  const binding = JSON.parse(await readFile(path.join(f.root, '.fundev/workflow-state.json'), 'utf8')).dsh_primary_spec_binding;
+  const binding = JSON.parse(await readFile(path.join(f.root, '.fundev/workflow-state.json'), 'utf8')).dsh_spec_binding;
   const docs = JSON.parse(await readFile(path.join(f.root, '.fundev/review-state/document-confirmation.json'), 'utf8'));
   assert.equal(binding.docs_digest, docs.artifact_binding.digest);
   assert.equal((await f.host.tool('write', 'frontend/index.html', '<title>Revised fixture</title>')).executed, true);
