@@ -1,3 +1,4 @@
+import asyncio
 import json
 from pathlib import Path
 from zipfile import ZipFile
@@ -111,6 +112,33 @@ def test_delivery_packager_ready(temp_project_dir: Path) -> None:
         assert "output/demo-prd.md" in entries
         assert "output/demo-ui-contract.json" in entries
         assert "output/delivery/demo-delivery-manifest.json" in entries
+
+
+def test_engine_delivery_uses_project_manifest_version(temp_project_dir: Path) -> None:
+    from fundev.orchestrator.engine import WorkflowContext, WorkflowEngine
+
+    _seed_required_files(temp_project_dir, "demo")
+    engine = WorkflowEngine(temp_project_dir)
+    context = WorkflowContext(
+        project_dir=temp_project_dir,
+        config=engine.config_manager,
+        user_input={"name": "demo", "cicd": "all"},
+    )
+    asyncio.run(engine._phase_deployment(context))
+
+    directory = temp_project_dir / "output/delivery"
+    manifest = json.loads((directory / "demo-delivery-manifest.json").read_text("utf-8"))
+    assert manifest["status"] == "ready"
+    assert manifest["version"] == "2.1.1"
+    assert (directory / "demo-delivery-v2.1.1.zip").is_file()
+
+
+def test_delivery_packager_rejects_explicit_version_conflict(temp_project_dir: Path) -> None:
+    _seed_required_files(temp_project_dir, "demo")
+    result = DeliveryPackager(temp_project_dir, "demo", version="2.1.2").package()
+
+    assert result["status"] == "incomplete"
+    assert [item["path"] for item in result["missing_required"]] == ["product-version"]
 
 
 def test_delivery_packager_incomplete_without_migrations(temp_project_dir: Path) -> None:

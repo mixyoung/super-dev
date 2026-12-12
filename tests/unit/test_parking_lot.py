@@ -501,6 +501,11 @@ def test_delivery_and_release_readiness_enforce_parking_lot_hard_gate(tmp_path: 
         "name: demo\nplatform: cli\nfrontend: none\nbackend: python\ndatabase: none\n",
         encoding="utf-8",
     )
+    (tmp_path / "VERSION").write_text("2.6.0\n", encoding="utf-8")
+    (tmp_path / "CHANGELOG.md").write_text("## [2.6.0]\n", encoding="utf-8")
+    notes = tmp_path / "docs/releases/2.6.0.md"
+    notes.parent.mkdir(parents=True)
+    notes.write_text("# Demo 2.6.0\n", encoding="utf-8")
     output_dir = tmp_path / "output"
     output_dir.mkdir(parents=True, exist_ok=True)
     for suffix in (
@@ -512,7 +517,8 @@ def test_delivery_and_release_readiness_enforce_parking_lot_hard_gate(tmp_path: 
         "quality-gate.md",
         "task-execution.md",
     ):
-        (output_dir / f"demo-{suffix}").write_text(f"# {suffix}\n\nok\n", encoding="utf-8")
+        content = "产品版本：2.6.0" if suffix in {"prd.md", "architecture.md"} else "ok"
+        (output_dir / f"demo-{suffix}").write_text(f"# {suffix}\n\n{content}\n", encoding="utf-8")
     task_file = tmp_path / ".fundev" / "changes" / "demo" / "tasks.md"
     task_file.parent.mkdir(parents=True, exist_ok=True)
     task_file.write_text("# Tasks\n\n- [x] **1.1: done**\n", encoding="utf-8")
@@ -538,6 +544,7 @@ def test_delivery_and_release_readiness_enforce_parking_lot_hard_gate(tmp_path: 
         cicd_platform="all"
     )
     assert pkg_blocked["status"] == "incomplete"
+    assert not any(item["path"] == "product-version" for item in pkg_blocked["missing_required"])
     assert any(
         isinstance(item, dict) and item.get("path") == ".fundev/parking-lot.json"
         for item in pkg_blocked["missing_required"]
@@ -555,7 +562,7 @@ def test_delivery_and_release_readiness_enforce_parking_lot_hard_gate(tmp_path: 
 
     bad_reg.items[0].source_doc_digests = _snapshot_core_doc_digests(tmp_path)
     (output_dir / "demo-architecture.md").write_text(
-        "# Architecture\n已将最终鉴权方案写回架构文档\n", encoding="utf-8"
+        "# Architecture\n产品版本：2.6.0\n已将最终鉴权方案写回架构文档\n", encoding="utf-8"
     )
     bad_reg.resolve_item(
         "PARK-001",

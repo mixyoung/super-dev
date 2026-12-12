@@ -10,7 +10,6 @@ from typing import Any, Literal
 
 from fundev.artifact_utils import ui_contract_filename
 
-from . import __version__
 from .catalogs import (
     CICD_PLATFORM_IDS,
     DOMAIN_IDS,
@@ -1458,11 +1457,7 @@ class CliPipelineRuntimeMixin:
                     full_path.write_text(content, encoding="utf-8")
                     self.console.print(f"  [green]✓[/green] {file_path}")
 
-                packager = DeliveryPackager(
-                    project_dir=project_dir,
-                    name=project_name,
-                    version=__version__,
-                )
+                packager = DeliveryPackager(project_dir=project_dir, name=project_name)
                 delivery_outputs = packager.package(cicd_platform=args.cicd)
                 missing_required_raw = delivery_outputs.get("missing_required_count", 0)
                 missing_required_count = (
