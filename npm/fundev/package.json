@@ -1,0 +1,13 @@
+{
+  "name": "fundev",
+  "version": "0.0.1",
+  "description": "Check Fundev installation and set up the Python CLI using uv",
+  "license": "MIT",
+  "bin": { "fundev": "./bin/fundev.cjs" },
+  "files": ["bin/fundev.cjs", "README.md"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mixyoung/fundev.git",
+    "directory": "npm/fundev"
+  }
+}
