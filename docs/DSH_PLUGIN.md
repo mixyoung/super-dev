@@ -43,6 +43,12 @@ fundev install --host deepseek-harness --with-dsh-plugin
 | 无 | 有 | 原生命令与只读工具可用。Core 提供流程正文，项目技能检查会显示缺失。 |
 | 无 | 无 | 没有项目技能入口和插件命令。可先安装项目接入文件。 |
 
+## 未绑定工作项时的写入限制
+
+插件按会话的项目根目录判断接入范围。DSH 项目安装记录、带 Fundev 标记的 DSH 规则块、内置 DSH 技能或 Core 的 DSH 绑定记录，任一项都能识别已接入项目。全局安装和其他宿主的安装记录不会单独触发限制。
+
+已接入项目的新会话可以查询状态、读取文件、检索和查看技能。写入、编辑、补丁、终端和其他未经确认的工具调用会受阻。先用 `/fundev` 或 `/fundev-jam` 绑定工作项，后续按 Core 当前阶段授权。仅调用 `fundev_status` 不会绑定工作项。普通 DSH 项目继续由宿主决定工具权限。
+
 ## 诊断和卸载
 
 运行 `fundev doctor --host deepseek-harness --json`。`dsh_plugin` 中的 `copy_ok` 比较受管副本和安装包，`version` 与 `expected_version` 核对版本，`config_ok` 检查用户配置中的路径，`registered` 与 `profiles` 展示可读配置档中的登记。自管包或仅在加载行配置时，对应的副本或用户配置检查可能为 false。诊断不改写配置档，登记本身也无法证明插件已在当前会话运行。

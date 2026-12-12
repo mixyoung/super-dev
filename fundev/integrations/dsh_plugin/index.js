@@ -47,6 +47,48 @@ async function plain(value) {
   return path.relative(resolved, value) === '' ? resolved : null;
 }
 
+// The status tool observes the project without binding its session. Only
+// known read operations can run in an enrolled project before a Core grant.
+const UNBOUND_READS = new Set(['fundev_status', 'read', 'read_image', 'glob', 'grep', 'skill']);
+
+async function projectText(root, relative) {
+  const file = path.join(root, relative);
+  try {
+    const info = await lstat(file);
+    if (!info.isFile() || info.size > 1024 * 1024 || !(await plain(file))) return '';
+    return (await readFile(file, 'utf8')).replace(/\r\n/g, '\n');
+  } catch {
+    return '';
+  }
+}
+
+async function projectRecord(root, relative) {
+  const text = await projectText(root, relative);
+  if (!text) return null;
+  try { return JSON.parse(text); } catch { return null; }
+}
+
+async function enrolledProject(agent) {
+  const cwd = agent?.session?.header?.cwd;
+  if (!localAbsolute(cwd)) return false;
+  const root = await realpath(cwd);
+  if (root === path.parse(root).root) return false;
+
+  // Check the session root on every attempt, including after install or uninstall.
+  const receipt = await projectRecord(root, '.fundev/install-manifest.json');
+  if (receipt?.targets?.['deepseek-harness']?.scopes?.project === true) return true;
+  const workflow = await projectRecord(root, '.fundev/workflow-state.json');
+  if (workflow?.dsh_binding?.protocol === PROTOCOL) return true;
+  const rules = await projectText(root, 'AGENTS.local.md');
+  if (/^<!-- BEGIN FUNDEV DSH -->$[\s\S]*^<!-- END FUNDEV DSH -->$/m.test(rules)) return true;
+  for (const name of Object.keys(MODES)) {
+    const skill = await projectText(root, '.dsh/skills/' + name + '/SKILL.md');
+    if (skill.includes('\n# ' + name + ' for DeepSeek Harness 桌面版')
+        && skill.includes('\nname: ' + name + '\n')) return true;
+  }
+  return false;
+}
+
 async function workspace(ctx, agent) {
   const header = agent?.session?.header;
   if (!SESSION.test(String(agent?.id ?? '')) || header?.id !== agent.id || !localAbsolute(header.cwd)) return null;
@@ -495,7 +537,18 @@ export function apply(ctx, config = {}) {
 
   ctx.on('tools/pre-execute', async (exec, next) => {
     const binding = exec.agent && scope(exec.agent);
-    if (!binding) return next();
+    if (!binding) {
+      if (UNBOUND_READS.has(exec.name)) return next();
+      try {
+        if (!await enrolledProject(exec.agent)) return next();
+      } catch {
+        return deny();
+      }
+      return {
+        kind: 'deny',
+        reason: '当前项目已接入 Fundev，此会话未绑定工作项，不能写入。请先使用 /fundev 或 /fundev-jam 绑定工作项。',
+      };
+    }
     if (exec.name === 'fundev_status' && !binding.child) return next();
     const reply = await gated(exec.agent, binding, exec.signal);
     if (!reply) return deny();
