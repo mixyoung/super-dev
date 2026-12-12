@@ -10,7 +10,7 @@ import type { SiteLocale } from './site-locale';
 
 export const RELEASE_TAG = 'v3.0.1';
 export const RELEASE_VERSION = RELEASE_TAG.slice(1);
-export const INSTALL_COMMAND = `uv tool install --default-index https://pypi.org/simple "fundev==${RELEASE_VERSION}"`;
+export const INSTALL_COMMAND = `uv tool install fundev`;
 
 export const PUBLIC_BRAND_COPY = {
   zh: { lead: '令人快乐的', emphasis: 'AI研发驾驭工具', subtitle: '手把手带你走过专业研发流水线的每一步' },
@@ -208,9 +208,8 @@ const DEMO_HOST_NAMES = HOSTS.slice(0, 4).map((host) => host.name);
 
 export const TERMINAL_LINES = {
   zh: [
-    { type: 'input', text: `# 从 PyPI 安装 Fundev ${RELEASE_VERSION}` },
-    { type: 'input', text: INSTALL_COMMAND },
-    { type: 'success', text: `已安装 Fundev ${RELEASE_VERSION}` },
+    { type: 'input', text: 'fundev --version' },
+    { type: 'success', text: `Fundev ${RELEASE_VERSION}` },
     { type: 'blank', text: '' },
     { type: 'input', text: 'fundev' },
     { type: 'brand', text: 'Fundev 安装器 · 宿主接入' },
@@ -223,9 +222,8 @@ export const TERMINAL_LINES = {
     { type: 'output', text: `开始输入提示词：${hostFirstPrompt(PREFERRED_HOST, 'zh')}` },
   ],
   en: [
-    { type: 'input', text: `# Install Fundev ${RELEASE_VERSION} from PyPI` },
-    { type: 'input', text: INSTALL_COMMAND },
-    { type: 'success', text: `Installed Fundev ${RELEASE_VERSION}` },
+    { type: 'input', text: 'fundev --version' },
+    { type: 'success', text: `Fundev ${RELEASE_VERSION}` },
     { type: 'blank', text: '' },
     { type: 'input', text: 'fundev' },
     { type: 'brand', text: 'Fundev installer · Host setup' },

@@ -142,11 +142,10 @@ Use the terminal to onboard hosts, start the Web Console, or uninstall Fundev. R
 
 Python 3.10+ and `uv` are required.
 
-Install the pinned version from [PyPI](https://pypi.org/project/fundev/3.0.1/).
+Install Fundev from [PyPI](https://pypi.org/project/fundev/).
 
 ```bash
-uv tool install --default-index https://pypi.org/simple "fundev==3.0.1"
-fundev --version
+uv tool install fundev
 ```
 
 Run `fundev --version` to verify the installed version, then follow the 5-minute start to onboard a project. Windows, macOS, and Linux all use the `fundev` entry point. After installing Fundev on macOS or Linux, you can also run the repository’s `install.sh` to open the host onboarding wizard.
@@ -166,6 +165,8 @@ fundev init my-project --platform web --frontend next --backend node
 This generates `.fundev/WORKFLOW.md` and `output/*-bootstrap.md`, fixing the initialization rules, trigger method, and stage order.
 
 See [installation options](docs/INSTALL_OPTIONS.md) for switching sources, the GitHub source alternative, and local development. See [update boundaries and recovery](docs/FORK_UPDATES.md) for refresh scope, backups, and recovery.
+
+For DeepSeek Harness, the optional [DSH plugin](docs/DSH_PLUGIN.md) adds native commands, Core write gates and the read-only `fundev_status` tool.
 
 ## Local Web Console
 

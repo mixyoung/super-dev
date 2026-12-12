@@ -4,7 +4,7 @@
 
 本版变更与验证边界见 [3.0.1 发布说明](releases/3.0.1.md)。从 2.x 升级时，请改用当前的命令、配置和环境变量命名。
 
-- 默认使用 `uv` 从 PyPI 安装固定版本
+- 默认使用 `uv tool install fundev` 从 PyPI 安装。指定版本和源码开发见下文。
 - Windows、macOS、Linux 都先装包再运行 `fundev`
 - macOS 和 Linux 用户安装 Fundev 后，也可从仓库运行 `install.sh` 打开宿主接入向导
 - 安装真正完成的判断，不是“终端提示写入成功”，而是 `host-onboard-smoke` 里的首句、自检项、框架焦点和官方工作流检查都对上了
@@ -19,7 +19,7 @@
 uv tool install --default-index https://pypi.org/simple "fundev==3.0.1"
 ```
 
-这是 Windows、macOS 和 Linux 的默认安装方式。升级步骤见本页「升级到已发布版本」。
+这个命令适合需要精确复现 3.0.1 环境的用户。升级步骤见本页「升级到已发布版本」。
 
 ### GitHub 同版本切换到 PyPI
 
@@ -128,6 +128,26 @@ uv sync
 uv run fundev --help
 ```
 
+## 方式 4　使用 npm 引导器
+
+引导器发布后可用 `npx fundev` 检查 uv 的安装记录。运行 `npx fundev setup` 并确认后，引导器执行 `uv tool install fundev`。缺少 uv 时按提示安装。请勿使用 `npm i -g fundev`，避免同名命令冲突。
+
+## 方式 5　离线安装
+
+在与目标环境的系统、架构和 Python 版本相同的联网机器上准备 Fundev 及全部依赖的 wheel。核对来源与校验和后，将整个 `wheelhouse` 复制到已装好 Python 和 uv 的目标机器。
+
+```sh
+python -m pip download --only-binary=:all: --dest wheelhouse "fundev==3.0.1"
+```
+
+在目标机器的 wheelhouse 父目录执行以下命令。
+
+```sh
+uv tool install --offline --no-index --find-links ./wheelhouse "fundev==3.0.1"
+```
+
+需要 DSH 原生命令时，另见[插件安装与重启](DSH_PLUGIN.md)。项目技能可单独使用。
+
 ## 验证
 
 ```bash
@@ -174,7 +194,7 @@ fundev uninstall --dry-run
 
 ## 升级到已发布版本
 
-从 PyPI 安装后，`==` 会锁定 Fundev 的版本。`uv tool upgrade` 会保留原来的版本约束。要升级 Fundev，先核对[目标版本已在 PyPI 发布](https://pypi.org/project/fundev/#history)，再将方式 1 命令中的版本号改为目标版本并重新安装。
+默认安装可使用 `uv tool upgrade fundev`。指定版本安装时，`==` 会锁定 Fundev 的版本。`uv tool upgrade` 会保留原来的版本约束。要升级 Fundev，先核对[目标版本已在 PyPI 发布](https://pypi.org/project/fundev/#history)，再将方式 1 命令中的版本号改为目标版本并重新安装。
 
 按 GitHub Release 渠道维护的安装，见[更新边界与恢复](FORK_UPDATES.md)。
 

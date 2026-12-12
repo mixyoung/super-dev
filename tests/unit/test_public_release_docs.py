@@ -19,6 +19,9 @@ ROOT = Path(__file__).resolve().parents[2]
 HISTORICAL_RELEASE = "docs/releases/3.0.0.md"
 SOURCE_INSTALL_DOC = "docs/INSTALL_OPTIONS.md"
 PYPI_INSTALL = f'uv tool install --default-index https://pypi.org/simple "fundev=={__version__}"'
+DEFAULT_INSTALL = "uv tool install fundev"
+OFFLINE_INSTALL = f'uv tool install --offline --no-index --find-links ./wheelhouse "fundev=={__version__}"'
+ENTRY_DOCS = {"README.md", "README_EN.md", "docs/QUICKSTART.md", "docs/WORKFLOW_GUIDE.md"}
 PUBLIC_DOCS = (
     "README.md",
     "README_EN.md",
@@ -80,7 +83,7 @@ def test_public_version_documents_render_and_link_to_current_repository(document
     if document == HISTORICAL_RELEASE:
         assert f"git+https://github.com/{REPOSITORY}.git@v{version}" in visible
     else:
-        assert PYPI_INSTALL in visible
+        assert (DEFAULT_INSTALL if document in ENTRY_DOCS else PYPI_INSTALL) in visible
     release_url = f"https://github.com/{REPOSITORY}/releases"
     assert release_url in doc.links or f"{release_url}/tag/v{version}" in doc.links
 
@@ -106,14 +109,17 @@ def test_current_public_surfaces_follow_release_and_host_catalog() -> None:
         text = (ROOT / filename).read_text(encoding="utf-8")
         assert not PENDING_RELEASE.search(text), filename
         recipes = [match.group().strip() for match in INSTALL_RECIPE.finditer(text)]
-        allowed = {PYPI_INSTALL}
+        allowed = {DEFAULT_INSTALL} if filename in ENTRY_DOCS else {PYPI_INSTALL}
         if filename == SOURCE_INSTALL_DOC:
-            allowed.update((reinstall_from_pypi, source_install))
+            allowed.update((DEFAULT_INSTALL, reinstall_from_pypi, source_install, OFFLINE_INSTALL))
+            assert recipes.count(OFFLINE_INSTALL) == 1, filename
             assert recipes.count(reinstall_from_pypi) == 1, filename
             assert recipes.count(source_install) == 1, filename
-            assert recipes[0] == PYPI_INSTALL, filename
+            assert recipes[0] == DEFAULT_INSTALL, filename
         assert set(recipes) <= allowed, (filename, recipes)
-        if filename in INSTALL_DOCS:
+        if filename in ENTRY_DOCS:
+            assert recipes == [DEFAULT_INSTALL], filename
+        elif filename in INSTALL_DOCS:
             assert PYPI_INSTALL in recipes, filename
 
     installer = (ROOT / "install.sh").read_text(encoding="utf-8")
@@ -127,7 +133,7 @@ def test_current_public_surfaces_follow_release_and_host_catalog() -> None:
     source = constants.read_text(encoding="utf-8")
     assert f"export const RELEASE_TAG = '{tag}';" in source
     assert "export const RELEASE_VERSION = RELEASE_TAG.slice(1);" in source
-    template = PYPI_INSTALL.replace(__version__, "${RELEASE_VERSION}")
+    template = DEFAULT_INSTALL
     recipes = []
     for directory in ("app", "components", "lib"):
         for path in (website / directory).rglob("*.ts*"):
@@ -138,6 +144,10 @@ def test_current_public_surfaces_follow_release_and_host_catalog() -> None:
                 for match in INSTALL_RECIPE.finditer(path.read_text(encoding="utf-8"))
             )
     assert recipes == [(constants, template)], recipes
+    sections = website / "components/sections"
+    assert (sections / "HeroSection.tsx").read_text("utf-8").count("command={INSTALL_COMMAND}") == 1
+    assert "INSTALL_COMMAND" not in (sections / "CodeDemoSection.tsx").read_text("utf-8")
+    assert "text: INSTALL_COMMAND" not in source
 
     rows = re.findall(r"\{\s*name:\s*'([^']+)',\s*category:\s*'(cli|ide|assistant)'", source)
     assert rows and rows[0][0] == "DeepSeek Harness"

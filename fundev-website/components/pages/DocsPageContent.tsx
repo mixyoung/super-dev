@@ -115,7 +115,7 @@ const zhContent: Content = {
   ],
   installTitle: '安装方式',
   installBody:
-    `Fundev ${RELEASE_VERSION} 已在 PyPI 发布。用 uv 安装指定版本，再运行 fundev 打开宿主安装引导。`,
+    `Fundev ${RELEASE_VERSION} 已在 PyPI 发布。用 uv 安装 Fundev，再运行 fundev 打开宿主安装引导。`,
   installBullets: [
     '首页和主文档使用同一条 uv 安装命令。',
     `请先安装需要使用的宿主，例如 ${PREFERRED_HOST.name}、Claude Code 或 Codex。`,
@@ -317,7 +317,7 @@ const enContent: Content = {
   ],
   installTitle: 'Installation',
   installBody:
-    `Fundev ${RELEASE_VERSION} is available on PyPI. Install the pinned version with uv, then run fundev to open the host installer.`,
+    `Fundev ${RELEASE_VERSION} is available on PyPI. Install Fundev with uv, then run fundev to open the host installer.`,
   installBullets: [
     'The homepage and the documentation use the same uv install command.',
     `Install your host application first, such as ${PREFERRED_HOST.name}, Claude Code, or Codex.`,
