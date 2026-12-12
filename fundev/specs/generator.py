@@ -183,6 +183,15 @@ class SpecGenerator:
                     dependencies=[last],
                 )
             )
+        tasks.append(
+            Task(
+                id="4.1",
+                title="版本变更与更新 CHANGELOG.md",
+                description="同步包清单与项目文档，核对同版发布说明。",
+                spec_refs=[f"{change_id}::{name}" for name in numbers],
+                dependencies=[f"3.{number}" for number in numbers.values()],
+            )
+        )
         proposal = Proposal(
             title=f"{change_id} 已确认需求实施",
             description=f"依据当前三文档版本 {document_digest} 实施，需求来源为output/{change_id}-prd.md。",
@@ -382,6 +391,14 @@ class SpecGenerator:
             )
             tasks.append(task)
 
+        tasks.append(
+            Task(
+                id=f"{task_id[0] + 1}.1",
+                title="版本变更与更新 CHANGELOG.md",
+                description="同步包清单、PRD 和架构的产品版本，编写同版发布说明并通过质量门。",
+                status=TaskStatus.PENDING,
+            )
+        )
         # 更新变更
         change.tasks = tasks
         self.change_manager.save_change(change)
@@ -591,7 +608,7 @@ _Add domain-specific information here_
             "- [ ] 3.1 补齐单元与集成测试\n"
             "- [ ] 3.2 执行回归与验收验证\n\n"
             "## 4. Delivery\n"
-            "- [ ] 4.1 更新文档与变更说明\n"
+            "- [ ] 4.1 核对版本变更，更新包清单、CHANGELOG.md 和发布说明\n"
             "- [ ] 4.2 完成交付检查清单\n"
         )
 

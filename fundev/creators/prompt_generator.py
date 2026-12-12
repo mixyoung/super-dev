@@ -437,6 +437,8 @@ Fundev 内置 11 位专家 Agent，每位专家有独立的角色定义、专业
 
 > PRD 由 PM 专家主导（关注用户价值、商业规则）；架构由 ARCHITECT 专家主导（关注技术选型、系统边界）；UIUX 由 UI/UX 设计师主导（关注视觉系统、组件规范、品牌一致性）
 
+PRD 必须声明 SemVer 版本策略，说明破坏性变更、新功能和修复如何升版。架构必须写明初始版本、发布节奏、版本清单路径和定版责任。两份文档都要按项目实际版本单列 `产品版本：X.Y.Z`，与包清单一致。
+
 1. 先完整读取 `output/*-research.md`
 1.0 先读取 `.fundev/WORKFLOW.md` 与 `output/{name}-bootstrap.md`（若存在），确认该仓库已经完成 bootstrap，以及固定触发方式、阶段顺序和产物路径。
 2. 再读取 `output/*-prd.md`
@@ -463,6 +465,7 @@ Fundev 内置 11 位专家 Agent，每位专家有独立的角色定义、专业
 > 以产品经理的需求拆解能力 + 代码专家的技术评估能力协作
 
 1. 仅在用户明确确认三份文档后，才允许创建 `.fundev/changes/*/proposal.md` 与 `tasks.md`
+- Spec 必须列出版本变更、更新 CHANGELOG 与编写同版发布说明的任务。
 2. Spec 必须完整继承 research、PRD、架构、UIUX 中已经冻结的结论
 3. 创建 Spec 后，向用户说明本次 change id、任务总数、前后端实施顺序
 

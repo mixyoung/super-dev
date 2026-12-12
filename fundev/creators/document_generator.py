@@ -40,8 +40,12 @@ class DocumentGenerator(DocumentGeneratorContentMixin):
         design_inspiration_slug: str | None = None,
         language_preferences: list[str] | None = None,
         knowledge_summary: dict | None = None,
+        product_version: str = "0.1.0",
+        initial_version: str = "0.1.0",
     ):
         """初始化文档生成器"""
+        self.product_version = product_version
+        self.initial_version = initial_version
         self.name = name
         self.description = description
         self.request_mode = request_mode if request_mode in {"feature", "bugfix"} else "feature"
@@ -282,6 +286,12 @@ class DocumentGenerator(DocumentGeneratorContentMixin):
 {expert_header}
 
 ---
+
+## 产品版本策略
+
+产品版本：{self.product_version}
+
+采用 SemVer 2.0.0。破坏性接口变更提升主版本，新增功能提升次版本，修复问题提升补丁版本。
 
 ## 文档信息
 
@@ -547,6 +557,13 @@ class DocumentGenerator(DocumentGeneratorContentMixin):
 > **架构师**: Fundev ARCHITECT 专家
 
 ---
+
+## 产品发布计划
+
+产品版本：{self.product_version}
+
+初始版本为 {self.initial_version}。发布节奏为每次迭代验收通过后发版，紧急修复单独发补丁。
+包版本清单、CHANGELOG.md 和 docs/releases/{self.product_version}.md 必须一致。
 
 ## 1. 架构概述
 

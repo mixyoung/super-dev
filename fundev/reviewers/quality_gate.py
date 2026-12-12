@@ -22,6 +22,7 @@ from ..baseline_governance import inspect_baseline_governance
 from ..config import ConfigManager
 from ..host_runtime_governance import collect_layered_runtime_governance_gap
 from ..host_workflow_context import build_host_workflow_context
+from ..project_version import inspect_release
 from ..shadow_ledger_store import build_shadow_ledger_summary
 from ..workflow_guard import docs_gate_status
 from .fresh_verification_evidence import (
@@ -1415,9 +1416,20 @@ class QualityGateChecker(QualityGateEvidenceMixin):
 
         return max(score, 0), issues
 
+    def _check_product_version(self) -> QualityCheck:
+        release = inspect_release(self.project_dir, self.name)
+        return QualityCheck(
+            name="项目版本一致性",
+            category="documentation",
+            description="包清单、PRD、架构、CHANGELOG 和发布说明版本必须一致",
+            status=CheckStatus.FAILED if release.errors else CheckStatus.PASSED,
+            score=0 if release.errors else 100,
+            details="。".join(release.errors) or release.version,
+        )
+
     def _check_documentation(self) -> list[QualityCheck]:
         """检查文档质量"""
-        checks = []
+        checks = [self._check_product_version()]
 
         # 0-1 场景下文档是唯一可检查的产物，权重加倍
         doc_weight = self.CHECKS_CONFIG["documentation"]["weight"]

@@ -274,6 +274,14 @@ class SpecBuilder:
                 )
             )
 
+        tasks.append(
+            Task(
+                id=f"{major + 1}.1",
+                title="版本变更与更新 CHANGELOG.md",
+                description="同步包清单、PRD 和架构的产品版本，编写同版发布说明并通过质量门。",
+                status=TaskStatus.PENDING,
+            )
+        )
         # 更新变更
         change.tasks = tasks
         self.change_manager.save_change(change)

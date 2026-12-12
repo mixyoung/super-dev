@@ -69,6 +69,8 @@ def test_native_spec_has_business_scenarios_references_and_real_dependencies(tmp
     assert implementation.dependencies == ["1.1"]
     assert implementation.spec_refs == [f"{item}::TASK-02"]
     assert change.get_task_by_id("3.2").dependencies == ["1.2"]
+    release = change.get_task_by_id("4.1")
+    assert "CHANGELOG" in release.title and release.dependencies == ["3.1", "3.2"]
     assert all(task.status.value == "pending" for task in change.tasks)
     assert SpecValidator(tmp_path).validate_change(item).is_valid
     content = (tmp_path / ".fundev/changes" / item / "specs" / item / "spec.md").read_text(

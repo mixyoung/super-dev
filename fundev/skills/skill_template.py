@@ -220,6 +220,7 @@ class FundevSkillContent:
             self._section_activation_rules_codex(),
             self._section_language_and_environment(),
             self._section_nested_coordination(),
+            self._section_product_versioning(),
             self._section_trigger_codex(),
             self._section_runtime_contract_codex(),
             self._section_cli_command_guide(),
@@ -248,6 +249,7 @@ class FundevSkillContent:
             self._section_jam_activation_rules_codex(),
             self._section_language_and_environment(),
             self._section_nested_coordination(),
+            self._section_product_versioning(),
             self._section_jam_trigger_codex(),
             self._section_jam_runtime_contract_codex(),
             self._section_jam_first_response_contract(),
@@ -440,6 +442,7 @@ class FundevSkillContent:
             self._section_positioning(),
             self._section_language_and_environment(),
             self._section_nested_coordination(),
+            self._section_product_versioning(),
             *(
                 []
                 if dsh_plugin
@@ -471,6 +474,7 @@ class FundevSkillContent:
             self._section_jam_critical_reminders(),
             self._section_language_and_environment(),
             self._section_nested_coordination(),
+            self._section_product_versioning(),
             self._section_jam_trigger_generic(dsh_plugin=dsh_plugin),
             self._section_jam_runtime_contract_generic(),
             self._section_jam_first_response_contract(),
@@ -494,6 +498,16 @@ class FundevSkillContent:
             self._section_jam_flow_contract(),
         ]
         return "\n\n".join(sections) + "\n"
+
+    def _section_product_versioning(self) -> str:
+        return (
+            "## 项目版本规范\n\n"
+            "- PRD 声明 SemVer 版本策略，架构写明初始版本、发布节奏和包清单。"
+            "两份文档各写一行 `产品版本：X.Y.Z`，填入项目本次实际版本。\n"
+            "- Spec 必须包含版本变更与更新 CHANGELOG 的任务。交付包包含版本清单、"
+            "CHANGELOG.md 和 docs/releases/<version>.md。\n"
+            "- 质量门核对包版本、两份文档、最新变更记录和发布说明，缺失或不一致时阻止交付。"
+        )
 
     def _section_version_banner(self) -> str:
         return (
