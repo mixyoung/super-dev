@@ -88,3 +88,32 @@ def test_interactive_install_declines_plugin_by_default(tmp_path, monkeypatch):
     assert cli.run(["install", "--host", "deepseek-harness", "--skip-doctor"]) == 0
     assert prompts == [False]
     assert not Path(plugin.diagnose()["path"]).exists()
+
+
+def test_registered_uninstall_leaves_project_intact(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    cli = FundevCLI()
+    args = ["--host", "deepseek-harness"]
+    assert cli.run(["install", *args, "--with-dsh-plugin", "--skip-doctor"]) == 0
+    capsys.readouterr()
+    profile = UserDirectoryContext.current().dsh_home / "profiles/desktop/cordis.patch.yml"
+    profile.parent.mkdir(parents=True)
+    profile.write_bytes((plugin.source_dir() / "cordis.patch.yml").read_bytes())
+    original = {
+        file: file.read_bytes()
+        for file in (
+            tmp_path / "AGENTS.local.md",
+            tmp_path / ".dsh/skills/fundev/SKILL.md",
+            tmp_path / ".dsh/skills/fundev-jam/SKILL.md",
+        )
+    }
+    assert cli.run(["uninstall", *args, "--json"]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert "请先在 DSH 移除" in report["targets"][0]["errors"][0]
+    assert report["targets"][0]["removed_paths"] == []
+    assert all(path.read_bytes() == data for path, data in original.items())
+    profile.unlink()
+    assert cli.run(["uninstall", *args, "--json"]) == 0
+    assert not any(file.exists() for file in original)
+    assert not plugin.read_config()
+    assert not Path(plugin.diagnose()["path"]).exists()

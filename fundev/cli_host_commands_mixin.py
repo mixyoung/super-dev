@@ -1336,7 +1336,20 @@ class CliHostCommandsMixin:
             removed_legacy_skill_paths: list[str] = []
             errors: list[str] = []
 
-            if not dry_run:
+            if target == "deepseek-harness" and getattr(args, "host", None) == target:
+                from .integrations.dsh_plugin_copy import diagnose, remove
+
+                plugin = diagnose()
+                paths = [plugin["path"], plugin["config_path"]]
+                existing = [path for path in paths if Path(path).exists()]
+                preview["planned_surface_paths"].extend(existing)
+                if existing and not dry_run:
+                    try:
+                        removed_paths.extend(str(path) for path in remove())
+                    except (ValueError, OSError) as exc:
+                        errors.append(str(exc))
+
+            if not dry_run and not errors:
                 try:
                     removed = integration_manager.remove(target=target)
                     removed_paths.extend(str(item) for item in removed)
@@ -1359,19 +1372,6 @@ class CliHostCommandsMixin:
                             continue
                         except Exception as exc:
                             errors.append(f"skill {skill_name} cleanup failed: {exc}")
-
-            if target == "deepseek-harness" and getattr(args, "host", None) == target:
-                from .integrations.dsh_plugin_copy import diagnose, remove
-
-                plugin = diagnose()
-                paths = [plugin["path"], plugin["config_path"]]
-                existing = [path for path in paths if Path(path).exists()]
-                preview["planned_surface_paths"].extend(existing)
-                if existing and not dry_run:
-                    try:
-                        removed_paths.extend(str(path) for path in remove())
-                    except (ValueError, OSError) as exc:
-                        errors.append(str(exc))
 
             target_payload = {
                 "target": target,
