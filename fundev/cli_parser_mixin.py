@@ -499,6 +499,10 @@ class CliParserMixin:
             action="store_true",
             help="同时写入用户级协议/命令面；默认只写当前项目内接入面",
         )
+        install_parser.add_argument(
+            "--with-dsh-plugin", action="store_true",
+            help="为 deepseek-harness 复制用户级 DSH 插件并写入 Python 配置",
+        )
         install_parser.add_argument("--skip-doctor", action="store_true", help="跳过安装后诊断")
         install_parser.add_argument(
             "--force", action="store_true", help="覆盖已存在文件并重装 Skill"

@@ -1,0 +1,90 @@
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from fundev import __version__
+from fundev.cli import FundevCLI
+from fundev.integrations import dsh_plugin_copy as plugin
+from fundev.user_directories import UserDirectoryContext
+
+
+def test_install_copy_and_configuration_are_atomic_and_repeatable(monkeypatch):
+    home = UserDirectoryContext.current().home
+    expected = home / ".fundev/dsh-plugin" / __version__
+    assert plugin.read_config() == {}
+    assert not expected.parent.exists()
+    assert plugin.install_copy() == expected
+    assert (expected / "icon.png").read_bytes() == (plugin.source_dir() / "icon.png").read_bytes()
+    settings = plugin.write_config()
+    assert settings == home / ".fundev/dsh.json"
+    assert plugin.read_config()["pythonExecutable"] == sys.executable
+    timestamps = (expected.stat().st_mtime_ns, settings.stat().st_mtime_ns)
+    assert plugin.install_copy() == expected
+    assert plugin.write_config() == settings
+    assert timestamps == (expected.stat().st_mtime_ns, settings.stat().st_mtime_ns)
+    state = plugin.diagnose()
+    assert state["copy_ok"] and state["config_ok"] and not state["registered"]
+    assert plugin.remove() == [expected, settings]
+    assert plugin.remove() == []
+
+    def fail(*args):
+        raise OSError("copy failed")
+
+    monkeypatch.setattr(plugin.shutil, "copytree", fail)
+    with pytest.raises(OSError):
+        plugin.install_copy()
+    assert not expected.exists() and not list(expected.parent.iterdir())
+
+
+@pytest.mark.parametrize("filename", ["cordis.yml", "cordis.patch.yml", "package.json"])
+def test_profile_is_read_only_and_blocks_removal(filename):
+    directory = plugin.install_copy()
+    config = plugin.write_config()
+    context = UserDirectoryContext.current()
+    profile = context.dsh_home / "profiles" / "desktop" / filename
+    profile.parent.mkdir(parents=True)
+    data = (
+        json.dumps({"dependencies": {"fundev-dsh": "file:bundle"}})
+        if filename == "package.json"
+        else "- insert:\n    - id: fundev-dsh\n      name: fundev-dsh\n"
+    )
+    profile.write_text(data, encoding="utf-8")
+    assert plugin.diagnose()["profiles"] == ["desktop"]
+    with pytest.raises(ValueError, match="先在 DSH 移除"):
+        plugin.remove()
+    assert config.exists() and directory.is_dir()
+    assert profile.read_text(encoding="utf-8") == data
+
+
+def test_diagnostics_detect_drift_without_repair():
+    file = plugin.install_copy() / "index.js"
+    settings = plugin.write_config()
+    file.write_text("changed")
+    settings.write_text("{")
+    result = plugin.diagnose()
+    assert not result["config_ok"] and not result["copy_ok"] and result["errors"]
+    with pytest.raises(ValueError):
+        plugin.remove()
+    assert file.read_text() == "changed" and settings.read_text() == "{"
+
+
+def test_interactive_install_declines_plugin_by_default(tmp_path, monkeypatch):
+    from rich.prompt import Confirm
+
+    monkeypatch.chdir(tmp_path)
+    cli = FundevCLI()
+    monkeypatch.setattr(cli, "_render_install_intro", lambda **kwargs: None)
+    monkeypatch.setattr(cli, "_cmd_onboard", lambda args: 0)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    prompts = []
+
+    def decline(message, *, default):
+        prompts.append(default)
+        return default
+
+    monkeypatch.setattr(Confirm, "ask", decline)
+    assert cli.run(["install", "--host", "deepseek-harness", "--skip-doctor"]) == 0
+    assert prompts == [False]
+    assert not Path(plugin.diagnose()["path"]).exists()
