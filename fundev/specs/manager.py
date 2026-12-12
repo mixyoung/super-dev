@@ -235,7 +235,7 @@ class ChangeManager:
 
     def save_change(self, change: Change):
         """保存变更"""
-        from ..integrations.dsh_primary_bridge import _save_bound_task_progress
+        from ..integrations.dsh_plugin_bridge import _save_bound_task_progress
 
         if _save_bound_task_progress(self, change):
             return
@@ -313,7 +313,7 @@ class ChangeManager:
         A successful Change may carry _archive_cleanup_pending for callers to report;
         cleanup failures never turn an already committed archive into a failed save.
         """
-        from ..integrations.dsh_primary_bridge import _bound_progress_context, _progress_bytes
+        from ..integrations.dsh_plugin_bridge import _bound_progress_context, _progress_bytes
 
         if spec_manager.project_dir != self.project_dir:
             raise ValueError("归档规范与变更必须属于同一项目。")

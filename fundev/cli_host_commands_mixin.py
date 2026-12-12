@@ -891,11 +891,24 @@ class CliHostCommandsMixin:
                 report["compatibility"] = compatibility
                 report["runtime_install_health"] = runtime_health
 
+        if "deepseek-harness" in targets:
+            from .integrations.dsh_plugin_copy import diagnose
+
+            report["dsh_plugin"] = diagnose(project_dir)
+
         if args.json:
             sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
             return 0 if bool(report.get("overall_ready", False)) else 1
 
         self.console.print("[cyan]Fundev Doctor[/cyan]")
+        if "dsh_plugin" in report:
+            plugin = report["dsh_plugin"]
+            self.console.print(
+                f"DSH 可选插件  副本 {plugin['copy_ok']}  版本 {plugin['version'] or '未安装'}  "
+                f"配置 {plugin['config_ok']}  配置档登记 {plugin['registered']}"
+            )
+            for problem in plugin["errors"]:
+                self.console.print(problem, markup=False)
         self.console.print(f"[dim]项目目录: {project_dir}[/dim]")
         if isinstance(decision_card, dict) and decision_card.get("lines"):
             self.console.print(f"[cyan]{decision_card.get('title', '宿主决策')}[/cyan]")
@@ -1155,10 +1168,34 @@ class CliHostCommandsMixin:
         if isinstance(onboard_smoke_report_paths, dict) and onboard_smoke_report_paths:
             setattr(args, "_smoke_report_paths", onboard_smoke_report_paths)
 
+        selected_targets = getattr(onboard_args, "_selected_targets", None)
+        if getattr(args, "_plugin_install", False) and (
+            "deepseek-harness" in (selected_targets or [args.host])
+        ):
+            from .integrations.dsh_plugin_copy import install_copy, write_config
+
+            requested = args.with_dsh_plugin
+            if not requested and not args.yes and sys.stdin.isatty():
+                from rich.prompt import Confirm
+
+                requested = Confirm.ask("同时安装用户级 DSH 插件？", default=False)
+            if requested:
+                try:
+                    directory = install_copy()
+                    settings = write_config()
+                except (ValueError, OSError) as exc:
+                    self.console.print(f"DSH 插件安装受阻 {exc}", markup=False)
+                    return 1
+                self.console.print(f"DSH 插件目录 {directory}", markup=False, soft_wrap=True)
+                self.console.print(f"Python 配置 {settings}", markup=False, soft_wrap=True)
+                self.console.print(
+                    "在 DSH 的插件管理中选择本地组合包，选取上面的插件目录，"
+                    "启用 fundev-dsh 并重启 DSH，然后调用 fundev_status。"
+                )
+
         if args.skip_doctor:
             return 0
 
-        selected_targets = getattr(onboard_args, "_selected_targets", None)
         if isinstance(selected_targets, list) and selected_targets:
             final_code = 0
             for target in selected_targets:
@@ -1199,6 +1236,10 @@ class CliHostCommandsMixin:
 
     def _cmd_install(self, args) -> int:
         """面向 PyPI 用户的一键安装入口"""
+        with_plugin = bool(getattr(args, "with_dsh_plugin", False))
+        if with_plugin and args.host != "deepseek-harness":
+            self.console.print("--with-dsh-plugin 需要 --host deepseek-harness")
+            return 1
         self._render_install_intro(args=args)
         if self._is_manual_install_host(getattr(args, "host", None)):
             return int(
@@ -1207,6 +1248,8 @@ class CliHostCommandsMixin:
                 )
             )
         setup_args = argparse.Namespace(
+            _plugin_install=True,
+            with_dsh_plugin=with_plugin,
             host=args.host,
             all=bool(args.all),
             auto=bool(args.auto),
@@ -1293,7 +1336,20 @@ class CliHostCommandsMixin:
             removed_legacy_skill_paths: list[str] = []
             errors: list[str] = []
 
-            if not dry_run:
+            if target == "deepseek-harness" and getattr(args, "host", None) == target:
+                from .integrations.dsh_plugin_copy import diagnose, remove
+
+                plugin = diagnose()
+                paths = [plugin["path"], plugin["config_path"]]
+                existing = [path for path in paths if Path(path).exists()]
+                preview["planned_surface_paths"].extend(existing)
+                if existing and not dry_run:
+                    try:
+                        removed_paths.extend(str(path) for path in remove())
+                    except (ValueError, OSError) as exc:
+                        errors.append(str(exc))
+
+            if not dry_run and not errors:
                 try:
                     removed = integration_manager.remove(target=target)
                     removed_paths.extend(str(item) for item in removed)

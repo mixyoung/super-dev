@@ -204,13 +204,15 @@ fundev review quality --status confirmed --comment "质量返工已通过"
 
 ### 2.1 安装
 
-从 [PyPI](https://pypi.org/project/fundev/3.0.1/) 安装固定版本。
+从 [PyPI](https://pypi.org/project/fundev/) 安装 Fundev。
 
 ```bash
-uv tool install --default-index https://pypi.org/simple "fundev==3.0.1"
+uv tool install fundev
 ```
 
 源码开发安装、历史版本回滚与升级步骤见[安装方式](INSTALL_OPTIONS.md)。
+
+如需 DSH 原生命令与只读状态工具，使用支持该参数的构建运行 `fundev install --host deepseek-harness --with-dsh-plugin`。按[DSH 插件指南](DSH_PLUGIN.md)加载本地包并重启。仅需流程说明时使用项目技能即可。
 
 ### 2.2 初始化（可选，但团队项目建议）
 

@@ -121,7 +121,10 @@ def test_delivery_smoke_runs_real_browser_without_changing_caller_state(tmp_path
     manifest = _run_smoke(tmp_path)
     assert state.read_bytes() == original
     assert dict(os.environ) == environment and Path.cwd() == cwd
-    assert json.loads(manifest.read_text(encoding="utf-8"))["status"] == "ready"
+    delivery = json.loads(manifest.read_text(encoding="utf-8"))
+    assert delivery["status"] == "ready"
+    assert delivery["version"] == "0.1.0"
+    assert {"VERSION", "CHANGELOG.md", "docs/releases/0.1.0.md"} <= set(delivery["included_files"])
     result = json.loads((manifest.parent / "smoke-result.json").read_text(encoding="utf-8"))
     assert result["status"] == "PASS"
     assert result["browser_runs"]

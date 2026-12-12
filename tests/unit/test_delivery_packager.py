@@ -1,3 +1,4 @@
+import asyncio
 import json
 from pathlib import Path
 from zipfile import ZipFile
@@ -10,11 +11,18 @@ def _write(path: Path, content: str = "ok") -> None:
     path.write_text(content, encoding="utf-8")
 
 
+def _seed_release(root: Path, name: str) -> None:
+    _write(root / "VERSION", "2.1.1")
+    _write(root / "CHANGELOG.md", "## [2.1.1]")
+    _write(root / "docs/releases/2.1.1.md", "# Demo 2.1.1")
+    for kind in ("prd", "architecture"):
+        _write(root / "output" / f"{name}-{kind}.md", "产品版本：2.1.1")
+
+
 def _seed_required_files(temp_project_dir: Path, name: str) -> None:
     output_dir = temp_project_dir / "output"
     _write(output_dir / f"{name}-research.md")
-    _write(output_dir / f"{name}-prd.md")
-    _write(output_dir / f"{name}-architecture.md")
+    _seed_release(temp_project_dir, name)
     _write(output_dir / f"{name}-uiux.md")
     _write(
         output_dir / f"{name}-ui-contract.json",
@@ -104,6 +112,33 @@ def test_delivery_packager_ready(temp_project_dir: Path) -> None:
         assert "output/demo-prd.md" in entries
         assert "output/demo-ui-contract.json" in entries
         assert "output/delivery/demo-delivery-manifest.json" in entries
+
+
+def test_engine_delivery_uses_project_manifest_version(temp_project_dir: Path) -> None:
+    from fundev.orchestrator.engine import WorkflowContext, WorkflowEngine
+
+    _seed_required_files(temp_project_dir, "demo")
+    engine = WorkflowEngine(temp_project_dir)
+    context = WorkflowContext(
+        project_dir=temp_project_dir,
+        config=engine.config_manager,
+        user_input={"name": "demo", "cicd": "all"},
+    )
+    asyncio.run(engine._phase_deployment(context))
+
+    directory = temp_project_dir / "output/delivery"
+    manifest = json.loads((directory / "demo-delivery-manifest.json").read_text("utf-8"))
+    assert manifest["status"] == "ready"
+    assert manifest["version"] == "2.1.1"
+    assert (directory / "demo-delivery-v2.1.1.zip").is_file()
+
+
+def test_delivery_packager_rejects_explicit_version_conflict(temp_project_dir: Path) -> None:
+    _seed_required_files(temp_project_dir, "demo")
+    result = DeliveryPackager(temp_project_dir, "demo", version="2.1.2").package()
+
+    assert result["status"] == "incomplete"
+    assert [item["path"] for item in result["missing_required"]] == ["product-version"]
 
 
 def test_delivery_packager_incomplete_without_migrations(temp_project_dir: Path) -> None:
@@ -230,6 +265,7 @@ def test_cli_delivery_skips_web_deployment_and_database_artifacts(
         "task-execution.md",
     ):
         _write(output_dir / f"{name}-{suffix}")
+    _seed_release(temp_project_dir, name)
     task_path = temp_project_dir / ".fundev" / "changes" / name / "tasks.md"
     _write(task_path, "# Tasks\n\n- [x] **1.1: done**\n")
 

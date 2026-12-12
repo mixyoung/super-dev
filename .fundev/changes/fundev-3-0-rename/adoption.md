@@ -435,11 +435,11 @@
 - fundev/integrations/__init__.py
 - fundev/integrations/catalog_mixin.py
 - fundev/integrations/dsh_plugin_snapshot.py
-- fundev/integrations/dsh_primary_bridge.py
-- fundev/integrations/dsh_primary_bundle/README.md
-- fundev/integrations/dsh_primary_bundle/cordis.patch.yml
-- fundev/integrations/dsh_primary_bundle/index.js
-- fundev/integrations/dsh_primary_bundle/package.json
+- fundev/integrations/dsh_plugin_bridge.py
+- fundev/integrations/dsh_plugin/README.md
+- fundev/integrations/dsh_plugin/cordis.patch.yml
+- fundev/integrations/dsh_plugin/index.js
+- fundev/integrations/dsh_plugin/package.json
 - fundev/integrations/install_manifest.py
 - fundev/integrations/managed_content.py
 - fundev/integrations/manager.py
@@ -631,11 +631,7 @@
 - plugins/fundev-codex/.codex-plugin/plugin.json
 - plugins/fundev-codex/README.md
 - plugins/fundev-codex/skills/fundev/SKILL.md
-- plugins/fundev-dsh/README.md
-- plugins/fundev-dsh/cordis.patch.yml
-- plugins/fundev-dsh/index.js
-- plugins/fundev-dsh/package.json
-- plugins/fundev-dsh/test/status.test.js
+- tests/integration/dsh_status_tool.test.mjs
 - pyproject.toml
 - requirements.lock
 - scripts/README.md
@@ -739,7 +735,7 @@
 - tests/unit/test_dsh_integration.py
 - tests/unit/test_dsh_native_scope.py
 - tests/unit/test_dsh_plugin_snapshot.py
-- tests/unit/test_dsh_primary_bridge.py
+- tests/unit/test_dsh_plugin_bridge.py
 - tests/unit/test_dsh_progress_transactions.py
 - tests/unit/test_dsh_review_cli.py
 - tests/unit/test_dsh_shared_save_archive.py
@@ -954,7 +950,7 @@
 
 - Windows 10，Python 3.14.3、Node.js 25.8.1。首次直接运行 pytest 时，真实用户目录的 DSH 连接点触发安全保护（46 项在测试准备阶段报错，未执行用例）；改用仓库隔离 pytest 运行器，不改真实目录或测试保护条件。隔离后的首轮核心回归为 `43 passed, 261 deselected in 47.94s`。
 - 扩大定向单元回归的首轮结果为 `9 failed, 1091 passed, 2 skipped, 29 warnings in 446.72s`。4 项纠正文案断言，5 项纠正渲染依赖的绑定。对照输入来自固定的 Git 对象；保留字节长度、SHA-256 及全文核对。原 9 项定向复跑 `9 passed, 340 deselected in 4.20s`。
-- `node --test plugins/fundev-dsh/test/status.test.js`：`tests 7 / pass 7 / fail 0`，退出码 0。`python scripts/sync_fundev_skills.py`：`FUNDEV_SKILLS_IN_SYNC=yes`，退出码 0。`python scripts/check_normalization.py`：`TOTAL hits=0 mode=strict`，退出码 0。
+- `node --test tests/integration/dsh_status_tool.test.mjs`：`tests 7 / pass 7 / fail 0`，退出码 0。`python scripts/sync_fundev_skills.py`：`FUNDEV_SKILLS_IN_SYNC=yes`，退出码 0。`python scripts/check_normalization.py`：`TOTAL hits=0 mode=strict`，退出码 0。
 - Ruff 输出 `All checks passed!`；修正初检列出的 3 个格式差异后，Black 检查 476 个文件无须重排，退出码 0。`git diff --check` 与从 `de3fd2c4^` 起算的贡献范围检查通过。
 - 宿主浏览器用隔离合成项目访问 `/api/v1/workflow/docs-confirmation`，不支持的值返回 HTTP 409；使用受支持值验证时，同一 URL 返回 HTTP 200，原修订号和其他文件不变。临时服务器与合成目录已关闭和清理。
 - 四个修正后的 Skill、宿主与 DSH 测试模块：`349 passed in 185.18s`，退出码 0。随后将历史测试的 Git 输入固定为完整提交对象 ID，禁用 replace objects，在执行测试源码前校验原始文件 SHA-256，并新增哈希不符和拒绝短 ID 的反向测试；历史对照复跑为 `178 passed, 110 deselected in 16.64s`，退出码 0。原渲染哈希和历史文件不变。
@@ -997,11 +993,11 @@
 - `docs/releases/2.5.1.md`
 - `docs/reviews/knowledge-expert-guidance-2026-09-11.md`
 - `fundev-website/components/pages/ChangelogPageContent.tsx`
-- `plugins/fundev-dsh/test/status.test.js`
+- `tests/integration/dsh_status_tool.test.mjs`
 - `tests/integration/test_web_api.py`
 - `tests/unit/test_cli_resume.py`
 - `tests/unit/test_dsh_plugin_snapshot.py`
-- `tests/unit/test_dsh_primary_bridge.py`
+- `tests/unit/test_dsh_plugin_bridge.py`
 - `tests/unit/test_state_store.py`
 - `tests/unit/test_work_item_identity.py`
 - `tests/unit/test_workflow_contract.py`

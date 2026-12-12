@@ -1866,7 +1866,6 @@ class WorkflowEngine:
         - DBA 专家：生成 6 种 ORM 数据库迁移脚本
         - 交付收敛：生成 manifest/report/zip 交付包
         """
-        from .. import __version__
         from ..deployers import DeliveryPackager
         from .experts import ExpertDispatcher
 
@@ -1923,11 +1922,7 @@ class WorkflowEngine:
 
         # 交付包
         try:
-            packager = DeliveryPackager(
-                project_dir=self.project_dir,
-                name=name,
-                version=__version__,
-            )
+            packager = DeliveryPackager(project_dir=self.project_dir, name=name)
             delivery_outputs = packager.package(cicd_platform=cicd_platform)
             saved.append(str(delivery_outputs["manifest_file"]))
             saved.append(str(delivery_outputs["report_file"]))

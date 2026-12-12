@@ -17,6 +17,7 @@ from fundev.artifact_utils import ui_contract_filename
 
 from .. import __version__
 from ..config import ConfigManager
+from ..project_version import inspect_release
 
 
 @dataclass(frozen=True)
@@ -47,10 +48,11 @@ def derive_delivery_applicability(config: object) -> dict[str, str | bool]:
 class DeliveryPackager:
     """交付包生成器"""
 
-    def __init__(self, project_dir: Path, name: str, version: str = __version__):
+    def __init__(self, project_dir: Path, name: str, version: str | None = None):
         self.project_dir = Path(project_dir).resolve()
         self.name = name
-        self.version = version
+        self._requested_version = version
+        self.version = version or __version__
         config = ConfigManager(self.project_dir).load()
         self.applicability = derive_delivery_applicability(config)
         self.platform = str(self.applicability["platform"])
@@ -78,6 +80,17 @@ class DeliveryPackager:
                         "reason": spec.reason,
                     }
                 )
+
+        release = inspect_release(self.project_dir, self.name)
+        included_files.extend(self._relative(path) for path in release.files)
+        missing_required.extend(
+            {"path": "product-version", "reason": error} for error in release.errors
+        )
+        package_version = self._requested_version or release.version or self.version
+        if release.version and package_version != release.version:
+            missing_required.append(
+                {"path": "product-version", "reason": "指定的交付版本与包清单不一致"}
+            )
 
         migration_files = self._collect_migration_files()
         if self.database_migration_required:
@@ -147,7 +160,7 @@ class DeliveryPackager:
 
         manifest: dict[str, object] = {
             "project_name": self.name,
-            "version": self.version,
+            "version": package_version,
             "generated_at": datetime.now().isoformat(timespec="seconds"),
             "status": status,
             "cicd_platform": cicd_platform,
@@ -170,7 +183,7 @@ class DeliveryPackager:
         report_file = output_dir / f"{self.name}-delivery-report.md"
         report_file.write_text(self._to_markdown(manifest), encoding="utf-8")
 
-        archive_file = output_dir / f"{self.name}-delivery-v{self.version}.zip"
+        archive_file = output_dir / f"{self.name}-delivery-v{package_version}.zip"
         self._build_archive(
             archive_path=archive_file,
             included_files=included_files,

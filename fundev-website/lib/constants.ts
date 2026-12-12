@@ -10,7 +10,7 @@ import type { SiteLocale } from './site-locale';
 
 export const RELEASE_TAG = 'v3.0.1';
 export const RELEASE_VERSION = RELEASE_TAG.slice(1);
-export const INSTALL_COMMAND = `uv tool install --default-index https://pypi.org/simple "fundev==${RELEASE_VERSION}"`;
+export const INSTALL_COMMAND = `uv tool install fundev`;
 
 export const PUBLIC_BRAND_COPY = {
   zh: { lead: '令人快乐的', emphasis: 'AI研发驾驭工具', subtitle: '手把手带你走过专业研发流水线的每一步' },
@@ -44,7 +44,7 @@ export interface Host {
 
 export const HOSTS: Host[] = [
   { name: 'DeepSeek Harness', category: 'assistant', abbr: 'D', integration: 'compatible', runtime: 'compatible', trigger: 'slash', firstPrompt: '/fundev', acceptsGoal: true, triggerLabel: '/fundev · /fundev-jam',
-    protocol: { zh: 'DSH 原生技能、dsh-primary-v1 和 Core 写入门禁', en: 'DSH native skills + dsh-primary-v1 + Core write gates' },
+    protocol: { zh: 'DSH 原生技能、dsh-v1 和 Core 写入门禁', en: 'DSH native skills + dsh-v1 + Core write gates' },
     bestFor: { zh: '已完成当前版本的接入适配，额外桌面能力单独复核', en: 'Adapted for the current release. Additional desktop capabilities are verified separately.' },
   },
   { name: 'Claude Code', category: 'cli', abbr: 'C', integration: 'certified', runtime: 'compatible', trigger: 'slash', firstPrompt: '/fundev', acceptsGoal: true,
@@ -208,9 +208,8 @@ const DEMO_HOST_NAMES = HOSTS.slice(0, 4).map((host) => host.name);
 
 export const TERMINAL_LINES = {
   zh: [
-    { type: 'input', text: `# 从 PyPI 安装 Fundev ${RELEASE_VERSION}` },
-    { type: 'input', text: INSTALL_COMMAND },
-    { type: 'success', text: `已安装 Fundev ${RELEASE_VERSION}` },
+    { type: 'input', text: 'fundev --version' },
+    { type: 'success', text: `Fundev ${RELEASE_VERSION}` },
     { type: 'blank', text: '' },
     { type: 'input', text: 'fundev' },
     { type: 'brand', text: 'Fundev 安装器 · 宿主接入' },
@@ -223,9 +222,8 @@ export const TERMINAL_LINES = {
     { type: 'output', text: `开始输入提示词：${hostFirstPrompt(PREFERRED_HOST, 'zh')}` },
   ],
   en: [
-    { type: 'input', text: `# Install Fundev ${RELEASE_VERSION} from PyPI` },
-    { type: 'input', text: INSTALL_COMMAND },
-    { type: 'success', text: `Installed Fundev ${RELEASE_VERSION}` },
+    { type: 'input', text: 'fundev --version' },
+    { type: 'success', text: `Fundev ${RELEASE_VERSION}` },
     { type: 'blank', text: '' },
     { type: 'input', text: 'fundev' },
     { type: 'brand', text: 'Fundev installer · Host setup' },

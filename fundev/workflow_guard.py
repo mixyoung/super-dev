@@ -590,7 +590,7 @@ def _require_expected_native_confirmation(
         return
     item, session_id, digest = expected_binding
     state = load_workflow_state(project_dir) or {}
-    owner = state.get("dsh_primary_binding")
+    owner = state.get("dsh_binding")
     digest_key = (
         "preview_target_digest" if binding.get("preview_target_schema_version") == 1 else "digest"
     )
@@ -599,7 +599,7 @@ def _require_expected_native_confirmation(
         or binding.get(digest_key) != digest
         or state.get("work_item_id") != item
         or not isinstance(owner, dict)
-        or owner.get("protocol") != "dsh-primary-v1"
+        or owner.get("protocol") != "dsh-v1"
         or owner.get("work_item_id") != item
         or owner.get("session_id") != session_id
     ):

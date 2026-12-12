@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from fundev.integrations.dsh_primary_bridge import apply_request
+from fundev.integrations.dsh_plugin_bridge import apply_request
 from fundev.review_state import (
     load_docs_confirmation,
     load_workflow_state,
@@ -63,7 +63,7 @@ def test_native_work_item_and_confirmed_spec_stay_bound(project, mode):
     assert ".dsh/skills" not in started["instructions"]
     assert not (project / ".dsh").exists()
     state = load_workflow_state(project)
-    assert state["dsh_primary_binding"]["session_id"] == "native-test-session"
+    assert state["dsh_binding"]["session_id"] == "native-test-session"
     assert state["flow_variant"] == mode and state["work_item_id"] == item
     with pytest.raises(ValueError, match="未要求创建 Spec"):
         call(project, "spec", mode=mode, item=item)
@@ -88,7 +88,7 @@ def test_native_work_item_and_confirmed_spec_stay_bound(project, mode):
     state = load_workflow_state(project)
     assert state["active_change_id"] == item and state["flow_variant"] == mode
     assert done["policy"] == "implement"
-    assert state["dsh_primary_binding"]["session_id"] == "native-test-session"
+    assert state["dsh_binding"]["session_id"] == "native-test-session"
 
     (project / "output" / f"{item}-prd.md").write_text(
         "# revised after approval\n", encoding="utf-8"
@@ -197,7 +197,7 @@ def test_standard_frontend_requires_operator_evidence_and_bound_preview(project)
     with pytest.raises(ValueError, match="不在适用的预览确认门"):
         call(project, "confirm-preview", item=item, digest="0" * 64)
     proof = project / "output" / f"{item}-frontend-runtime.json"
-    # A legacy boolean is not current runtime evidence. This remains a format
+    # A boolean is not current runtime evidence. This remains a format
     # fixture; the synthetic bundle below is not an actual browser acceptance.
     proof.write_text('{"passed":true}', encoding="utf-8")
     assert call(project, "inspect", item=item)["stage"] == "frontend"
@@ -214,7 +214,7 @@ def test_standard_frontend_requires_operator_evidence_and_bound_preview(project)
 
 
 def test_same_approved_spec_attempt_can_resume_without_overwriting(project, monkeypatch):
-    import fundev.integrations.dsh_primary_bridge as bridge
+    import fundev.integrations.dsh_plugin_bridge as bridge
 
     item = call(project, "start")["item"]
     docs(project, item)

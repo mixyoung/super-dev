@@ -1,0 +1,33 @@
+{
+  "name": "fundev-dsh",
+  "version": "3.0.1",
+  "description": "Fundev 原生命令、Core 写入门禁与只读项目状态",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mixyoung/fundev.git",
+    "directory": "fundev/integrations/dsh_plugin"
+  },
+  "engines": {
+    "dsh": ">=0.2.2 <0.3.0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./icon": "./icon.png",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "README.md",
+    "icon.png",
+    "locale/*.json",
+    "docs/DETAIL.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -142,11 +142,10 @@ fundev: your requirement
 
 要求 Python 3.10+，并已安装 `uv`。
 
-从 [PyPI](https://pypi.org/project/fundev/3.0.1/) 安装固定版本。
+从 [PyPI](https://pypi.org/project/fundev/) 安装 Fundev。
 
 ```bash
-uv tool install --default-index https://pypi.org/simple "fundev==3.0.1"
-fundev --version
+uv tool install fundev
 ```
 
 用 `fundev --version` 核对安装版本，再按“5 分钟上手”完成项目接入。Windows、macOS 和 Linux 使用同一个 `fundev` 入口。macOS 和 Linux 用户安装 Fundev 后，也可从仓库运行 `install.sh` 打开宿主接入向导。
@@ -166,6 +165,8 @@ fundev init my-project --platform web --frontend next --backend node
 这会生成 `.fundev/WORKFLOW.md` 和 `output/*-bootstrap.md`，固定初始化规范、触发方式和阶段顺序。
 
 切换安装来源、GitHub 源码备选与本地开发见[安装方式](docs/INSTALL_OPTIONS.md)。更新范围、备份与恢复见[更新边界与恢复](docs/FORK_UPDATES.md)。
+
+DeepSeek Harness 可选装 [DSH 插件](docs/DSH_PLUGIN.md)，在同一会话使用原生命令、写入门禁和只读状态工具。
 
 ## 本地 Web 控制台
 

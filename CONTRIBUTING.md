@@ -47,6 +47,10 @@ pytest --cov=fundev              # 覆盖率
 
 请为新代码添加对应的单元测试。
 
+## 版本命名
+
+Fundev 使用 SemVer 2.0.0，以 `pyproject.toml` 的 `project.version` 为唯一版本源。发版前按[版本命名与同步清单](docs/VERSIONING.md)核对包、技能、DSH 插件、官网和发布记录。
+
 ## 提交规范 | Commit Conventions
 
 遵循 [Conventional Commits](https://www.conventionalcommits.org/)：

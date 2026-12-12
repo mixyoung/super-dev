@@ -77,6 +77,10 @@ def describe_fixture(project: Path, prefix: str) -> None:
         "状态与尺寸使用独立测试 token，不作视觉质量结论。"
         "浏览器必须真实导航、交互和截图，随后经过原预览确认门；不会生成视觉模型评审。\n"
     )
+    (project / "VERSION").write_text("0.1.0", encoding="utf-8")
+    (project / "CHANGELOG.md").write_text("## [0.1.0]\n\nInitial smoke fixture.", encoding="utf-8")
+    (project / "docs/releases").mkdir(parents=True, exist_ok=True)
+    (project / "docs/releases/0.1.0.md").write_text("# Smoke 0.1.0\n", encoding="utf-8")
     for kind in ("prd", "architecture", "uiux"):
         path = project / "output" / f"{prefix}-{kind}.md"
         with path.open("a", encoding="utf-8") as stream:

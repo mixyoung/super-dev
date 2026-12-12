@@ -168,8 +168,8 @@ def has_explicit_work_item_identity(payload: dict[str, Any]) -> bool:
         return False
     if variant != "jam":
         return True
-    binding = payload.get("dsh_primary_binding")
-    return isinstance(binding, dict) and binding.get("protocol") == "dsh-primary-v1"
+    binding = payload.get("dsh_binding")
+    return isinstance(binding, dict) and binding.get("protocol") == "dsh-v1"
 
 
 def work_item_identity_from_snapshot(

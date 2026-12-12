@@ -2,7 +2,7 @@
 
 import pytest
 
-from fundev.integrations.dsh_primary_bridge import apply_request
+from fundev.integrations.dsh_plugin_bridge import apply_request
 from fundev.workflow_guard import save_bound_docs_confirmation, save_bound_preview_confirmation
 from tests.support.ui_evidence_inputs import dump, publish_browser, synthetic_runtime_targets
 

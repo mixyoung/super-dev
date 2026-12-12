@@ -54,6 +54,12 @@ argument-hint: requirement description
 - 执行者向上回传产物、测试证据、风险和结果回执；只有上层整合负责人合并候选，只有Fundev Core推进持久化阶段状态。
 - 默认下一级分派（`MAY_SPAWN_SUBWORKERS`）为`no`。已经被安排的执行者不得用新的分支或工作区重复上层已完成的隔离工作。
 
+## 项目版本规范
+
+- PRD 声明 SemVer 版本策略，架构写明初始版本、发布节奏和包清单。两份文档各写一行 `产品版本：X.Y.Z`，填入项目本次实际版本。
+- Spec 必须包含版本变更与更新 CHANGELOG 的任务。交付包包含版本清单、CHANGELOG.md 和 docs/releases/<version>.md。
+- 质量门核对包版本、两份文档、最新变更记录和发布说明，缺失或不一致时阻止交付。
+
 ## 触发方式与命令路由（强制）
 
 普通用户只需要记住 3 个终端命令：`fundev`、`fundev update`、`fundev uninstall`。

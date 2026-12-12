@@ -1400,7 +1400,7 @@ class IntegrationCatalogMixin:
             "reason": "DSH 0.2.3-alpha.4 桌面已完成装载、原生命令、写入门禁、回执与 research→docs 验证；额外桌面能力复核单列，不改变已完成适配的结论。",
             "evidence": [
                 "engines.dsh >=0.2.2 通过当前宿主正常引擎检查，未使用版本豁免",
-                "六点实机证据与 dsh-primary-v1 协议记录见 .fundev/changes/fundev-dsh-desktop/adoption.md",
+                "DSH 原生技能、dsh-v1 协议与 Core 写入门禁见 docs/DSH_PLUGIN.md",
                 "遮挡场景与 computer-use 授权属于额外桌面能力复核，单独标注",
             ],
         },

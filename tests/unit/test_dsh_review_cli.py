@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from fundev.cli import FundevCLI
-from fundev.integrations.dsh_primary_bridge import apply_request
+from fundev.integrations.dsh_plugin_bridge import apply_request
 from fundev.review_state import (
     load_docs_confirmation,
     load_workflow_state,
@@ -40,7 +40,7 @@ def test_cli_docs_revision_is_bound_without_approving_or_implementing(
             encoding="utf-8",
         )
     original_docs = {p.name: p.read_bytes() for p in output.iterdir()}
-    original_owner = load_workflow_state(project)["dsh_primary_binding"]
+    original_owner = load_workflow_state(project)["dsh_binding"]
     waiting = apply_request({**request, "op": "inspect", "item": item})
     assert waiting["stage"] == "docs_confirm" and waiting["policy"] == "wait"
     assert waiting["revision"] is None
@@ -86,7 +86,7 @@ def test_cli_docs_revision_is_bound_without_approving_or_implementing(
         allowed.add(f"output/{item}-ui-contract.json")
     assert set(revised["artifacts"]) == allowed
     assert not (project / ".fundev/changes").exists()
-    assert load_workflow_state(project)["dsh_primary_binding"] == original_owner
+    assert load_workflow_state(project)["dsh_binding"] == original_owner
     assert {p.name: p.read_bytes() for p in output.iterdir()} == original_docs
 
     # Independent later edits invalidate the saved request rather than expanding its scope.
@@ -116,9 +116,9 @@ def test_session_brief_never_transfers_native_execution_bindings(tmp_path: Path,
     current = load_workflow_state(tmp_path)
     # Opaque synthetic markers test preservation only, not valid Spec execution or approval.
     fields = {
-        "dsh_primary_binding": current["dsh_primary_binding"],
-        "dsh_primary_spec_intent": {"synthetic_marker": "unfinished-spec-write"},
-        "dsh_primary_spec_binding": {"synthetic_marker": "existing-spec-binding"},
+        "dsh_binding": current["dsh_binding"],
+        "dsh_spec_intent": {"synthetic_marker": "unfinished-spec-write"},
+        "dsh_spec_binding": {"synthetic_marker": "existing-spec-binding"},
     }
     save_workflow_state(tmp_path, {**current, **fields}, expected_revision=current["revision"])
     current = load_workflow_state(tmp_path)

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { CodeBlock } from '@/components/ui/CodeBlock';
 import { CopyCommand } from '@/components/ui/CopyCommand';
 import { TerminalWindow } from '@/components/ui/TerminalWindow';
-import { INSTALL_COMMAND, PREFERRED_HOST } from '@/lib/constants';
+import { PREFERRED_HOST } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { localizedPath, type SiteLocale } from '@/lib/site-locale';
 import styles from './HomepageSections.module.css';
@@ -173,7 +173,6 @@ export function CodeDemoSection({ locale = 'zh' }: { locale?: SiteLocale }) {
               <div className="grid gap-4">
                 <TerminalWindow locale={locale} />
                 <div className="flex min-w-0 flex-wrap gap-2">
-                  <CopyCommand command={INSTALL_COMMAND} locale={locale} className="max-w-full" />
                   <div className="max-w-full" role="group" aria-label={copy.installer}>
                     <CopyCommand command="fundev" locale={locale} />
                   </div>

@@ -128,7 +128,7 @@ JAM 是 Fundev 的冲刺模式，入口为 `fundev-jam`，变体值为 `jam`。�
 
 ## [2.5.0] - 2026-09-07
 
-本 fork 的 GitHub-only 发行版；保留宿主执行、Super Dev 治理的使用方式。完整说明见 [2.5.0](docs/releases/2.5.0.md)。
+本 fork 的 GitHub-only 发行版；保留宿主执行、Fundev 治理的使用方式。完整说明见 [2.5.0](docs/releases/2.5.0.md)。
 
 ### 新增与完善
 

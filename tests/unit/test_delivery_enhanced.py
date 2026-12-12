@@ -50,6 +50,13 @@ def ready_project(tmp_path):
     for artifact in artifacts:
         (output / artifact).write_text(f"# {artifact}\n")
 
+    (tmp_path / "VERSION").write_text("1.0.0")
+    (tmp_path / "CHANGELOG.md").write_text("## [1.0.0]")
+    (tmp_path / "docs/releases").mkdir(parents=True)
+    (tmp_path / "docs/releases/1.0.0.md").write_text("# App 1.0.0")
+    for kind in ("prd", "architecture"):
+        (output / f"{name}-{kind}.md").write_text("产品版本：1.0.0", encoding="utf-8")
+
     # frontend output
     fe = output / "frontend"
     fe.mkdir()
