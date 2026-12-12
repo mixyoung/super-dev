@@ -161,7 +161,9 @@ const CHECKS = {
 const REASONS = {
   workspace: '没有已绑定的本地项目，或当前目录不在该项目内。',
   not_setup: '当前项目未发现可核对的 Fundev 接入或任务记录。',
-  bridge_unavailable: '尚未配置项目之外的可信 Fundev Python，或该解释器不可用。',
+  bridge_unavailable: '尚未配置项目之外的可信 Fundev Python，或该解释器不可用。'
+    + '请检查插件行 pythonExecutable 或 ~/.fundev/dsh.json。'
+    + '如需重建用户配置，请在项目目录运行 fundev install --host deepseek-harness --with-dsh-plugin。',
   bridge_failed: '只读查询失败或超时；请核对同版 Fundev 核心。',
   cancelled: '本次查询已取消。',
   arguments: '这个工具不接受路径、命令或其他参数。',
@@ -290,6 +292,15 @@ function workerEnvironment() {
   return Object.fromEntries(Object.entries(process.env).filter(([key]) => keys.has(key.toUpperCase())));
 }
 
+function emptyStatusInput(args) {
+  if (!object(args)) return false;
+  const keys = Object.keys(args);
+  if (!keys.length) return true;
+  // DSH desktop may represent an empty call as { parameters: '{}' }.
+  return keys.length === 1 && keys[0] === 'parameters' && typeof args.parameters === 'string'
+    && /^[ \t\r\n]*\{[ \t\r\n]*\}[ \t\r\n]*$/.test(args.parameters);
+}
+
 function registerStatus(ctx, config) {
   ctx.tools.register({
     name: 'fundev_status',
@@ -298,7 +309,7 @@ function registerStatus(ctx, config) {
     output: { schema: SCHEMA, render: (_args, value) => render(value) },
     timeoutMs: 7500,
     async execute(args, execution) {
-      if (!object(args) || Object.keys(args).length) return denied('arguments');
+      if (!emptyStatusInput(args)) return denied('arguments');
       if (execution?.signal?.aborted) return denied('cancelled');
       let project;
       try { project = await toolWorkspace(ctx, execution); } catch { return denied('workspace'); }

@@ -36,6 +36,35 @@ test('tool refuses a path argument without using the directory service', async (
   assert.equal(result.reason, 'arguments');
 });
 
+test('desktop status accepts only empty arguments, including the observed string envelope', async () => {
+  const tool = definition();
+  assert.deepEqual(tool.parameters, {
+    type: 'object', properties: {}, required: [], additionalProperties: false,
+  });
+  const expected = await tool.execute({}, {});
+  assert.equal(expected.reason, 'workspace');
+  for (const parameters of ['{}', ' { \t\r\n } ']) {
+    assert.deepEqual(await tool.execute(Object.freeze({ parameters }), {}), expected);
+    const signal = AbortSignal.abort();
+    assert.equal((await tool.execute({ parameters }, { signal })).reason, 'cancelled');
+  }
+});
+
+test('status rejects nonempty or malformed input before workspace lookup', async () => {
+  let lookups = 0;
+  const tool = definition(() => { lookups++; });
+  const execution = { agent: { session: { header: { cwd: home } } } };
+  for (const args of [
+    null, [], '{}', { parameters: '{}', path: 'elsewhere' }, { other: '{}' },
+    ...[null, {}, [], 1, '', '{', '[]', 'null', 'true', '"{}"', '{ } extra',
+      '{"path":"elsewhere"}', '{"command":"status"}', '{"parameters":"{}"}',
+    ].map(parameters => ({ parameters })),
+  ]) {
+    assert.equal((await tool.execute(args, execution)).reason, 'arguments', JSON.stringify(args));
+  }
+  assert.equal(lookups, 0);
+});
+
 test('tool requires an explicit project bound to an existing agent session', async () => {
   const tool = definition();
   assert.equal((await tool.execute({}, {})).reason, 'workspace');
@@ -50,6 +79,11 @@ test('an enabled bundle with no trusted Python configuration does not search for
   const tool = definition(() => root);
   const result = await tool.execute({}, { agent: { session: { header: { cwd: root } } } });
   assert.equal(result.reason, 'bridge_unavailable');
+  const wrapped = await tool.execute({ parameters: '{}' }, { agent: { session: { header: { cwd: root } } } });
+  assert.deepEqual(wrapped, result);
+  const output = tool.output.render({}, wrapped)[0].text;
+  assert.match(output, /BLOCKED/);
+  assert.match(output, /fundev install --host deepseek-harness --with-dsh-plugin/);
 });
 
 test('only approved fields are visible in canonical value and rendered text', () => {
