@@ -135,11 +135,15 @@ async function pythonFor(config, root) {
       if (inside(root, file) || !(await plain(file)) || !(await stat(file)).isFile()) throw new Error();
       candidate = JSON.parse(await readFile(file, 'utf8')).pythonExecutable;
     }
-    const python = await plain(candidate);
-    if (python && !inside(root, python) && (await stat(python)).isFile()
-        && (process.platform !== 'win32' || path.extname(python).toLowerCase() === '.exe')) {
-      return python;
-    }
+    if (!localAbsolute(candidate) || inside(root, candidate)) throw new Error();
+    // POSIX virtual environments often link bin/python to the base interpreter.
+    // Invoke the venv path so Python can still locate its installed packages.
+    const resolved = await realpath(candidate);
+    if (inside(root, resolved) || !(await stat(resolved)).isFile()) throw new Error();
+    if (process.platform === 'win32') {
+      if (path.extname(candidate).toLowerCase() !== '.exe' || !(await plain(candidate))) throw new Error();
+    } else if (!(await plain(path.dirname(candidate)))) throw new Error();
+    return candidate;
   } catch { /* Missing or invalid settings leave the command blocked. */ }
   const failure = new Error('请在插件行或 ~/.fundev/dsh.json 配置项目外的 Fundev Python 绝对路径。');
   failure.configuration = true;

@@ -117,3 +117,13 @@ def test_registered_uninstall_leaves_project_intact(tmp_path, monkeypatch, capsy
     assert not any(file.exists() for file in original)
     assert not plugin.read_config()
     assert not Path(plugin.diagnose()["path"]).exists()
+
+
+def test_doctor_checks_configured_executable_against_project_root(tmp_path):
+    local = tmp_path / "python.exe"
+    local.write_bytes(b"fixture")
+    settings = plugin.write_config(local)
+    original = settings.read_bytes()
+    state = plugin.diagnose(tmp_path)
+    assert not state["config_ok"] and state["errors"]
+    assert settings.read_bytes() == original

@@ -894,7 +894,7 @@ class CliHostCommandsMixin:
         if "deepseek-harness" in targets:
             from .integrations.dsh_plugin_copy import diagnose
 
-            report["dsh_plugin"] = diagnose()
+            report["dsh_plugin"] = diagnose(project_dir)
 
         if args.json:
             sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + "\n")

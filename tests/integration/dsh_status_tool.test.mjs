@@ -1,14 +1,19 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import test from 'node:test';
+import test, { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { apply, decodeSnapshot, inject } from '../../fundev/integrations/dsh_plugin/index.js';
 
 // No test may select the operator's interpreter configuration.
 const home = await mkdtemp(path.join(tmpdir(), 'fundev-status-'));
 process.env.USERPROFILE = process.env.HOME = home;
+after(async () => {
+  if (path.dirname(home) === path.resolve(tmpdir()) && path.basename(home).startsWith('fundev-status-')) {
+    await rm(home, { recursive: true, force: true });
+  }
+});
 
 function definition(get = () => assert.fail('unbound calls must not inspect a directory'), config) {
   const registered = [];
@@ -115,4 +120,18 @@ test('the plugin injects both services and selects row settings before user sett
   assert.equal((await query({ pythonExecutable: './bad' })).reason, 'bridge_unavailable');
   await writeFile(settings, '{}');
   assert.equal((await query({ pythonExecutable: process.execPath })).reason, 'bridge_failed');
+});
+
+test('a POSIX venv link must resolve outside the project', { skip: process.platform === 'win32' }, async () => {
+  const root = path.join(home, 'workspace');
+  await mkdir(root);
+  const external = path.join(home, 'external');
+  const internal = path.join(home, 'internal');
+  await symlink(process.execPath, external);
+  await writeFile(path.join(root, 'python'), 'not an interpreter');
+  await symlink(path.join(root, 'python'), internal);
+  const execution = { agent: { session: { header: { cwd: root } } } };
+  const query = pythonExecutable => definition(() => root, { pythonExecutable }).execute({}, execution);
+  assert.equal((await query(internal)).reason, 'bridge_unavailable');
+  assert.equal((await query(external)).reason, 'bridge_failed');
 });

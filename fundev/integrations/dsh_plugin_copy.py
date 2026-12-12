@@ -136,7 +136,7 @@ def _profiles() -> tuple[list[str], list[str]]:
     return sorted(matches), errors
 
 
-def diagnose() -> dict[str, Any]:
+def diagnose(project_dir: Path | None = None) -> dict[str, Any]:
     target, path = _paths()
     version = ""
     copy_ok = config_ok = False
@@ -155,6 +155,11 @@ def diagnose() -> dict[str, Any]:
         if isinstance(executable, str):
             python = Path(executable)
             config_ok = python.is_absolute() and python.is_file()
+            if config_ok and project_dir is not None:
+                project = project_dir.resolve()
+                if python.is_relative_to(project) or python.resolve().is_relative_to(project):
+                    config_ok = False
+                    errors.append("请将解释器配置为项目目录之外的 Fundev Python")
     except (OSError, ValueError) as exc:
         errors.append(str(exc))
     try:
